@@ -1,0 +1,45 @@
+name: Build tools
+description: vcpkg, compilers and tools of the runner's OS for the CMake presets.
+runs:
+  using: composite
+  steps:
+    - name: Linux tools
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends g++-12 gcc-12 ninja-build pkg-config \
+          gettext locales dpkg-dev rpm file
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12 100
+        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 100
+        sudo update-alternatives --install /usr/bin/gcov gcov /usr/bin/gcov-12 100
+        sudo locale-gen de_DE.UTF-8
+        [ "$RUNNER_ARCH" != ARM64 ] || echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> "$GITHUB_ENV"
+    - name: macOS tools
+      if: runner.os == 'macOS'
+      shell: bash
+      run: brew install ninja
+    - name: gcovr
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install -q "gcovr==8.*"
+        echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+    - name: vcpkg
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        git clone -q --filter=blob:none https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"
+        "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+        echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+    - name: vcpkg
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $root = Join-Path $env:RUNNER_TEMP vcpkg
+        git clone -q --filter=blob:none https://github.com/microsoft/vcpkg $root
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        & "$root\bootstrap-vcpkg.bat" -disableMetrics
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        "VCPKG_ROOT=$root" >> $env:GITHUB_ENV

@@ -1,0 +1,285 @@
+name: Build
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sources and catalogs
+        run: python3 tools/check_sources.py
+      - name: clang-format
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q "clang-format==22.1.*"
+          git ls-files '*.cpp' '*.hpp' | xargs "$RUNNER_TEMP/venv/bin/clang-format" --dry-run --Werror
+
+  tests:
+    name: Tests (${{ matrix.os }}, ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            arch: x64
+            runner: windows-2025
+            preset: windows-x64-coverage
+            coverage: true
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+            preset: windows-arm64-debug
+          - os: linux
+            arch: x64
+            runner: ubuntu-22.04
+            preset: linux-x64-coverage
+            coverage: true
+          - os: linux
+            arch: arm64
+            runner: ubuntu-22.04-arm
+            preset: linux-arm64-debug
+          - os: macos
+            arch: arm64
+            runner: macos-latest
+            preset: macos-arm64-coverage
+            coverage: true
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: OpenCppCoverage
+        if: runner.os == 'Windows' && matrix.coverage
+        run: choco install opencppcoverage -y --no-progress
+      - name: Test with coverage
+        if: runner.os != 'Windows' && matrix.coverage
+        run: |
+          [ "$RUNNER_OS" != macOS ] || export GCOV="xcrun llvm-cov gcov"
+          sh tools/coverage-posix.sh ${{ matrix.preset }} build/coverage-${{ matrix.os }}.xml
+      - name: Test
+        if: runner.os != 'Windows' && !matrix.coverage
+        run: |
+          cmake --preset ${{ matrix.preset }}
+          cmake --build --preset ${{ matrix.preset }}
+          ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+      - name: Test with coverage
+        if: runner.os == 'Windows' && matrix.coverage
+        shell: cmd
+        run: tools\coverage-windows.cmd
+      - name: Test
+        if: runner.os == 'Windows' && !matrix.coverage
+        shell: cmd
+        run: |
+          call tools\win-env.cmd cmake --preset ${{ matrix.preset }} || exit /b 1
+          call tools\win-env.cmd cmake --build --preset ${{ matrix.preset }} || exit /b 1
+          call tools\win-env.cmd ctest --test-dir build\${{ matrix.preset }} --output-on-failure || exit /b 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.coverage
+        with:
+          name: coverage-${{ matrix.os }}
+          path: build/coverage-${{ matrix.os }}.xml
+
+  coverage:
+    name: Coverage
+    needs: [tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: cover
+          merge-multiple: true
+      - name: Merge and gate (100 %)
+        run: |
+          status=0
+          python3 tools/coverage_merge.py --out coverage-merged.xml cover/*.xml > report.txt 2>&1 || status=$?
+          cat report.txt
+          { echo '## Coverage'; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage-merged.xml
+          if-no-files-found: ignore
+
+  version:
+    name: Version
+    needs: [checks, tests, coverage]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      release: ${{ steps.changed.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Release? Only the tip of master with product changes since the last release
+        id: changed
+        run: |
+          release=false
+          last=
+          tip=$(git ls-remote origin refs/heads/master | cut -f1)
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$GITHUB_REF" = refs/heads/master ] && [ "$tip" = "$GITHUB_SHA" ]; then
+            last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+            if [ -z "$last" ] || ! git diff --quiet "$last" HEAD -- src l10n packaging CMakeLists.txt CMakePresets.json cmake vcpkg.json; then
+              release=true
+            fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          # The very first release is 0.0.1.
+          [ -n "$last" ] || echo "first=0.0.1" >> "$GITHUB_OUTPUT"
+          echo "release: $release (last ${last:-none})" >> "$GITHUB_STEP_SUMMARY"
+      - name: Next version
+        id: drafter
+        if: steps.changed.outputs.release == 'true'
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        with:
+          config-name: release-drafter.yml
+          commitish: ${{ github.sha }}
+          version: ${{ steps.changed.outputs.first }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Version
+        id: version
+        run: |
+          v="${{ steps.drafter.outputs.resolved_version }}"
+          if [ "${{ steps.changed.outputs.release }}" = true ]; then
+            [ -n "$v" ] || { echo "no version resolved"; exit 1; }
+          else
+            v=0.0.0
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "version: $v" >> "$GITHUB_STEP_SUMMARY"
+
+  packages:
+    name: Packages (${{ matrix.os }}, ${{ matrix.arch }})
+    needs: [version]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            arch: x64
+            runner: windows-2025
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+          - os: linux
+            arch: x64
+            runner: ubuntu-22.04
+          - os: linux
+            arch: arm64
+            runner: ubuntu-22.04-arm
+          - os: macos
+            arch: arm64
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PRESET: ${{ matrix.os }}-${{ matrix.arch }}-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Build
+        if: runner.os != 'Windows'
+        run: |
+          cmake --preset "$PRESET" -DSWITCHYARD_PIPE_VERSION="$VERSION"
+          cmake --build --preset "$PRESET"
+      - name: Build
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call tools\win-env.cmd cmake --preset %PRESET% -DSWITCHYARD_PIPE_VERSION=%VERSION% || exit /b 1
+          call tools\win-env.cmd cmake --build --preset %PRESET% || exit /b 1
+      - name: No test hooks in the release program (TST-2)
+        shell: bash
+        run: |
+          programs=$(find "build/$PRESET/src" -maxdepth 2 -type f \( -name switchyard-pipe -o -name 'switchyard-pipe.exe' \))
+          [ -n "$programs" ]
+          ! grep -l -a 'SWITCHYARD_PIPE_TEST_' $programs || { echo "test hooks in a release program"; exit 1; }
+      - name: Packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: packaging/windows/build-windows.ps1 -BinDir build/$env:PRESET/src -Version $env:VERSION -Arch ${{ matrix.arch }} -OutDir dist
+      - name: Packages
+        if: runner.os == 'Linux'
+        run: cpack --config "build/$PRESET/CPackConfig.cmake" -B "$RUNNER_TEMP/cpack" && mkdir dist && cp "$RUNNER_TEMP"/cpack/*.deb "$RUNNER_TEMP"/cpack/*.rpm dist/
+      - name: Packages
+        if: runner.os == 'macOS'
+        run: sh packaging/macos/build-macos.sh "build/$PRESET" "$VERSION" dist
+      - name: Smoke test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: packaging/smoke/smoke-windows.ps1 -Dir dist -Version $env:VERSION -Arch ${{ matrix.arch }}
+      - name: Smoke test (.deb with systemd)
+        if: runner.os == 'Linux'
+        run: sudo sh packaging/smoke/smoke-linux.sh dist "$VERSION"
+      - name: Smoke test (.rpm on the oldest supported RHEL)
+        if: runner.os == 'Linux'
+        run: |
+          # The mirror has a request quota; Docker Hub is the fallback.
+          image=mirror.gcr.io/library/almalinux:8
+          docker pull -q "$image" || { image=docker.io/library/almalinux:8; docker pull -q "$image"; }
+          docker run --rm -v "$PWD:/w" -w /w "$image" \
+            sh -c 'dnf install -y -q python3 >/dev/null && sh packaging/smoke/smoke-linux.sh dist "$0"' "$VERSION"
+      - name: Smoke test
+        if: runner.os == 'macOS'
+        run: sudo sh packaging/smoke/smoke-macos.sh dist "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [version, packages]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    # One release at a time: tag, packages and notes belong to one commit.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: sh packaging/checksums.sh dist
+      - name: Release notes as draft
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        with:
+          config-name: release-drafter.yml
+          commitish: ${{ github.sha }}
+          version: ${{ env.VERSION }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attach all packages, then publish
+        run: |
+          gh release upload "v$VERSION" dist/* --clobber
+          gh release edit "v$VERSION" --draft=false --target "$GITHUB_SHA" --latest
