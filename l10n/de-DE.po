@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# switchyard-pipe messages, de-DE. Placeholders: {1}, {2}, ...
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+
+msgid "err_ini_bad_section"
+msgstr "ungültige Abschnittsüberschrift"
+
+msgid "err_ini_bad_line"
+msgstr "erwartet wird \"Schlüssel = Wert\""
+
+msgid "err_ini_outside_section"
+msgstr "Eintrag außerhalb eines Abschnitts"
+
+msgid "err_cfg_unknown_section"
+msgstr "unbekannter Abschnitt [{1}]"
+
+msgid "err_cfg_duplicate_section"
+msgstr "Abschnitt [{1}] darf nur einmal vorkommen"
+
+msgid "err_cfg_unknown_key"
+msgstr "unbekannter Schlüssel {1}"
+
+msgid "err_cfg_duplicate_key"
+msgstr "{1} darf nur einmal vorkommen"
+
+msgid "err_cfg_duplicate_value"
+msgstr "{1} = {2} kommt mehrfach vor"
+
+msgid "err_cfg_general_only"
+msgstr "{1} ist nur in [General] erlaubt"
+
+msgid "err_cfg_missing"
+msgstr "{1} fehlt"
+
+msgid "err_cfg_out_of_range"
+msgstr "{1} = {2} liegt außerhalb des Bereichs ({3} bis {4})"
+
+msgid "err_cfg_bad_value"
+msgstr "ungültiger Wert {1} = {2}"
+
+msgid "err_cfg_bad_key"
+msgstr "{1} ist kein gültiger Ed25519-Schlüssel (32 Byte, Base64)"
+
+msgid "err_cfg_bad_host"
+msgstr "ungültige Adresse {1} (erwartet host:port oder [IPv6]:port)"
+
+msgid "err_cfg_bad_pipe_name"
+msgstr "ungültiger Pipe-Name {1} (A-Z, a-z, 0-9, '.', '_', '-', höchstens 80 Zeichen)"
+
+msgid "err_cfg_no_unix_sockets"
+msgstr "Pipe-Name {1} ist ein Pfad, aber diese Windows-Version hat keine Unix-Sockets"
+
+msgid "err_cfg_no_socket_dir"
+msgstr "Pipe-Name {1} braucht ein Socket-Verzeichnis, aber XDG_RUNTIME_DIR bzw. TMPDIR ist nicht gesetzt; einen Pfad angeben"
+
+msgid "err_cfg_datagram_socket"
+msgstr "Unix-Sockets können nur mode = stream"
+
+msgid "err_cfg_impersonation_denied"
+msgstr "Pipes als {1} zu öffnen erfordert root oder LocalSystem"
+
+msgid "err_cfg_duplicate_peer"
+msgstr "öffentlicher Schlüssel {1} wird mehrfach verwendet"
+
+msgid "err_cfg_host_not_reverse"
+msgstr "host {1} eines [Server] muss auch in [ReverseClients] stehen"
+
+msgid "err_cfg_reverse_server_keys"
+msgstr "ein [Server] mit host braucht genau einen public_key"
+
+msgid "err_cfg_listen_port_required"
+msgstr "listen_port ist nötig, um Verbindungen anzunehmen"
+
+msgid "err_cfg_listen_duplicate"
+msgstr "listen {1} wiederholt die Adresse {2}"
+
+msgid "err_cfg_listen_unresolved"
+msgstr "listen {1} lässt sich nicht auflösen"
+
+msgid "err_cfg_listen_star"
+msgstr "listen = * lässt sich nicht mit anderen Adressen kombinieren"
+
+msgid "err_cfg_path_too_long"
+msgstr "Socket-Pfad {1} ist länger als 100 Zeichen"
+
+msgid "err_cfg_self_peer"
+msgstr "der Schlüssel {1} ist seine eigene Gegenstelle"
+
+msgid "warn_cfg_keepalive"
+msgstr "keepalive_timeout sollte mindestens doppelt so groß sein wie keepalive_interval"
+
+msgid "warn_cfg_reverse_unused"
+msgstr "[ReverseClients] host {1} wird von keiner Sektion verwendet"

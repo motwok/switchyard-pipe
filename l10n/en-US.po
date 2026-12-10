@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# switchyard-pipe messages, en-US. Placeholders: {1}, {2}, ...
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_US\n"
+
+msgid "err_ini_bad_section"
+msgstr "invalid section header"
+
+msgid "err_ini_bad_line"
+msgstr "expected \"key = value\""
+
+msgid "err_ini_outside_section"
+msgstr "entry outside of a section"
+
+msgid "err_cfg_unknown_section"
+msgstr "unknown section [{1}]"
+
+msgid "err_cfg_duplicate_section"
+msgstr "section [{1}] may appear only once"
+
+msgid "err_cfg_unknown_key"
+msgstr "unknown key {1}"
+
+msgid "err_cfg_duplicate_key"
+msgstr "{1} may appear only once"
+
+msgid "err_cfg_duplicate_value"
+msgstr "{1} = {2} appears more than once"
+
+msgid "err_cfg_general_only"
+msgstr "{1} is only allowed in [General]"
+
+msgid "err_cfg_missing"
+msgstr "{1} is missing"
+
+msgid "err_cfg_out_of_range"
+msgstr "{1} = {2} is out of range ({3} to {4})"
+
+msgid "err_cfg_bad_value"
+msgstr "invalid value {1} = {2}"
+
+msgid "err_cfg_bad_key"
+msgstr "{1} is not a valid Ed25519 key (32 bytes, Base64)"
+
+msgid "err_cfg_bad_host"
+msgstr "invalid address {1} (expected host:port or [IPv6]:port)"
+
+msgid "err_cfg_bad_pipe_name"
+msgstr "invalid pipe name {1} (A-Z, a-z, 0-9, '.', '_', '-', at most 80 characters)"
+
+msgid "err_cfg_no_unix_sockets"
+msgstr "pipe name {1} is a path, but this Windows version has no Unix sockets"
+
+msgid "err_cfg_no_socket_dir"
+msgstr "pipe name {1} needs a socket directory, but XDG_RUNTIME_DIR or TMPDIR is not set; use a path"
+
+msgid "err_cfg_datagram_socket"
+msgstr "Unix sockets support only mode = stream"
+
+msgid "err_cfg_impersonation_denied"
+msgstr "opening pipes as {1} needs root or LocalSystem"
+
+msgid "err_cfg_duplicate_peer"
+msgstr "public key {1} is used more than once"
+
+msgid "err_cfg_host_not_reverse"
+msgstr "host {1} of a [Server] must also be listed in [ReverseClients]"
+
+msgid "err_cfg_reverse_server_keys"
+msgstr "a [Server] with host must have exactly one public_key"
+
+msgid "err_cfg_listen_port_required"
+msgstr "listen_port is required to accept connections"
+
+msgid "err_cfg_listen_duplicate"
+msgstr "listen {1} repeats the address {2}"
+
+msgid "err_cfg_listen_unresolved"
+msgstr "listen {1} does not resolve"
+
+msgid "err_cfg_listen_star"
+msgstr "listen = * cannot be combined with other addresses"
+
+msgid "err_cfg_path_too_long"
+msgstr "socket path {1} is longer than 100 characters"
+
+msgid "err_cfg_self_peer"
+msgstr "the key {1} is its own peer"
+
+msgid "warn_cfg_keepalive"
+msgstr "keepalive_timeout should be at least twice keepalive_interval"
+
+msgid "warn_cfg_reverse_unused"
+msgstr "[ReverseClients] host {1} is not used by any section"
