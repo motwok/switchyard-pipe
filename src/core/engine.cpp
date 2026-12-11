@@ -53,7 +53,8 @@ struct Engine::Impl final : Link::Acceptor {
     std::map<Key32, const Section*> by_peer; // K-01
     std::vector<std::shared_ptr<Control>> controls;
     std::map<ConnId, std::shared_ptr<DataConn>> conns;
-    std::vector<std::weak_ptr<DataConn>> unbound; // CTL-12: waiting for an ANNOUNCE
+    // CTL-12: waiting for an ANNOUNCE
+    std::vector<std::weak_ptr<DataConn>> unbound;
     std::set<std::shared_ptr<Link>> unauthenticated; // CON-5
     std::size_t active = 0;                          // DAT-8
     bool stopping = false;
@@ -141,7 +142,8 @@ struct Control final : Link::Owner, std::enable_shared_from_this<Control> {
     Key32 own{};
     Key32 peer{};
     std::set<Key32> bound; // CTL-8
-    bool announced = false; // inbound: first ANNOUNCE received
+    // Inbound: first ANNOUNCE received.
+    bool announced = false;
     TimePoint accepted{};
     std::vector<std::weak_ptr<DataConn>> waiting;
     std::size_t users = 0; // on-demand (CTL-2)
