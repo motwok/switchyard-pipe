@@ -40,6 +40,12 @@ struct Api {
     // Changes the identity of the calling thread only (IMP-5); false on failure.
     bool (*become)(uid_t, gid_t) = nullptr;
     void (*restore)() = nullptr;
+#ifdef __linux__
+    long (*syscall)(long, ...) = ::syscall;
+#endif
+#ifdef __APPLE__
+    int (*setugid)(uid_t, gid_t) = nullptr; // pthread_setugid_np
+#endif
 };
 
 Api& api();

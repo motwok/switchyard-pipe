@@ -83,6 +83,10 @@ jobs:
           call tools\win-env.cmd cmake --preset ${{ matrix.preset }} || exit /b 1
           call tools\win-env.cmd cmake --build --preset ${{ matrix.preset }} || exit /b 1
           call tools\win-env.cmd ctest --test-dir build\${{ matrix.preset }} --output-on-failure || exit /b 1
+      - name: vcpkg logs
+        if: failure()
+        shell: bash
+        run: find build "$VCPKG_ROOT/buildtrees" -name '*.log' -newer vcpkg.json 2>/dev/null | xargs -r tail -n 40
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.coverage
         with:

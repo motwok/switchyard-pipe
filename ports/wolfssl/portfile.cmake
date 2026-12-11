@@ -13,6 +13,12 @@ file(COPY "${CMAKE_CURRENT_LIST_DIR}/user_settings.h" DESTINATION "${SOURCE_PATH
 # Without assembly (WOLFSSL_ASM=no) the ASM language is not needed; MSVC has no ASM runtime setting.
 vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt" "LANGUAGES C ASM)" "LANGUAGES C)")
 
+# The reproducible build uses GNU ar options (Dqc), which the ar of macOS does not know.
+set(reproducible yes)
+if(VCPKG_TARGET_IS_OSX)
+  set(reproducible no)
+endif()
+
 vcpkg_cmake_configure(
   SOURCE_PATH "${SOURCE_PATH}"
   OPTIONS
@@ -22,7 +28,7 @@ vcpkg_cmake_configure(
     -DWOLFSSL_CONFIG_H=no
     -DWOLFSSL_ASM=no
     -DWOLFSSL_X86_64_BUILD_ASM=no
-    -DWOLFSSL_REPRODUCIBLE_BUILD=yes
+    -DWOLFSSL_REPRODUCIBLE_BUILD=${reproducible}
     "-DCMAKE_C_FLAGS=-I${SOURCE_PATH}/wolfssl"
   OPTIONS_RELEASE
     -DWOLFSSL_DEBUG=no)

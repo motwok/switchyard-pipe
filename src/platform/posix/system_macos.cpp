@@ -6,8 +6,6 @@
 #include <os/log.h>
 #include <sys/kauth.h>
 
-extern "C" int pthread_setugid_np(uid_t uid, gid_t gid);
-
 namespace swp::posix {
 
 namespace {
@@ -37,13 +35,13 @@ private:
 bool thread_become(uid_t uid, gid_t gid)
 {
     changed = uid != geteuid() || gid != getegid();
-    return !changed || pthread_setugid_np(uid, gid) == 0; // IMP-5
+    return !changed || api().setugid(uid, gid) == 0; // IMP-5
 }
 
 void thread_restore()
 {
     if (changed)
-        pthread_setugid_np(KAUTH_UID_NONE, KAUTH_GID_NONE);
+        api().setugid(KAUTH_UID_NONE, KAUTH_GID_NONE);
     changed = false;
 }
 

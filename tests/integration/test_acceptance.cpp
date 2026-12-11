@@ -139,6 +139,7 @@ TEST_F(Acceptance, A03_BehindNat)
         c.start();
         auto& nat = server_behind ? s : c;
         ASSERT_TRUE(wait_log(nat, "control_connected"));
+        ASSERT_TRUE(wait_log(server_behind ? c : s, "control_connected")); // both ends have the channel
         App app(*p, pipe(server_behind ? "app1" : "app2"), PipeMode::stream);
         std::vector<std::shared_ptr<Peer>> peers;
         for (int i = 0; i < 3; ++i) {

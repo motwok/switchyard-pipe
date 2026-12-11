@@ -2,6 +2,7 @@
 #include "harness.hpp"
 
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <thread>
 
@@ -556,8 +557,16 @@ void Test::TearDown()
     else
         setenv("TMPDIR", saved_tmpdir_.c_str(), 1);
 #endif
-    if (HasFailure())
-        return; // keep the logs
+    if (HasFailure()) {
+        // Keep the logs and show them (CI keeps no files).
+        std::error_code none;
+        for (const auto& entry : std::filesystem::directory_iterator(dir, none))
+            if (entry.path().extension() == ".log") {
+                std::ifstream in(entry.path());
+                std::cout << "--- " << entry.path().filename().string() << "\n" << in.rdbuf() << "\n";
+            }
+        return;
+    }
     std::error_code ignored;
     std::filesystem::remove_all(dir, ignored);
 }
