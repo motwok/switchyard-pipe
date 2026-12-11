@@ -49,7 +49,7 @@ public:
     };
 
     struct Timing {
-        TimePoint deadline;       // for the preface (CON-4, CON-5)
+        TimePoint deadline; // for the preface (CON-4, CON-5)
         Millis keepalive_interval{15000};
         Millis keepalive_timeout{60000};
     };

@@ -17,7 +17,8 @@ TEST(Protocol, ControlPreface)
 {
     Preface p;
     auto b = encode_preface(p);
-    EXPECT_EQ(to_hex(b), "53595031000100014" "3");
+    EXPECT_EQ(to_hex(b), "53595031000100014"
+                         "3");
     Preface q;
     std::size_t used = 0;
     EXPECT_EQ(parse_preface(ByteView(b.data(), 8), q, used), Parse::more);

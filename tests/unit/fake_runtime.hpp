@@ -234,8 +234,8 @@ struct World {
     FakeLoop& loop;
     std::map<std::pair<std::string, std::uint16_t>, std::function<void(StreamPtr)>*> listeners;
     std::map<std::string, std::vector<std::string>> dns;
-    std::set<std::string> blackhole; // connects never finish
-    std::set<std::string> refuse;    // connects fail
+    std::set<std::string> blackhole;    // connects never finish
+    std::set<std::string> refuse;       // connects fail
     std::map<std::string, Millis> slow; // connects finish late
     std::vector<std::weak_ptr<Wire>> wires;
 
@@ -362,7 +362,10 @@ struct App : Stream::Handler {
     }
     void on_drained() override { ++drained; }
     std::string text() const { return std::string(data.begin(), data.end()); }
-    void send(std::string_view s) { stream->write(ByteView(reinterpret_cast<const std::uint8_t*>(s.data()), s.size())); }
+    void send(std::string_view s)
+    {
+        stream->write(ByteView(reinterpret_cast<const std::uint8_t*>(s.data()), s.size()));
+    }
 };
 
 class FakePipes : public PipeHost {
@@ -377,6 +380,13 @@ public:
     std::vector<std::unique_ptr<App>> services;
     int close_all_calls = 0;
 
+    std::set<std::string> fail_prepare;
+    Status prepare(const Section& section) override
+    {
+        if (fail_prepare.contains(section.pipe.path))
+            return make_error("err_impersonation", {section.impersonate_user, "denied"});
+        return ok_status();
+    }
     Status serve(const Section& section, std::function<void(StreamPtr)> on_client) override
     {
         if (fail_serve.contains(section.pipe.path))
@@ -395,7 +405,9 @@ public:
         app->stream = std::move(pair.second);
         app->stream->start(app.get());
         services.push_back(std::move(app));
-        auto finish = [done, s = std::shared_ptr<End>(std::move(pair.first))]() mutable { done(StreamPtr(new Hand(s))); };
+        auto finish = [done, s = std::shared_ptr<End>(std::move(pair.first))]() mutable {
+            done(StreamPtr(new Hand(s)));
+        };
         if (hold)
             held.push_back(finish);
         else

@@ -71,7 +71,7 @@ def main() -> int:
     used = set()
     for path in tracked_files():
         if path.startswith("src/") and Path(path).suffix in {".cpp", ".hpp"} and (ROOT / path).is_file():
-            used |= set(re.findall(r'"((?:err|msg|help|warn)_[a-z0-9_]+)"', (ROOT / path).read_text(encoding="utf-8")))
+            used |= set(re.findall(r'"((?:err|msg|help|warn)_[a-z0-9_]*[a-z0-9])"', (ROOT / path).read_text(encoding="utf-8")))
     for key in sorted(used - set(base)):
         errors.append(f"en-US.po: key {key} is used in src/ but missing")
     for e in errors:

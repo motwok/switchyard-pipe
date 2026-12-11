@@ -14,7 +14,7 @@ namespace swp {
 
 namespace {
 
-constexpr std::uint64_t ack_threshold = 64 * 1024;  // RES-2
+constexpr std::uint64_t ack_threshold = 64 * 1024;   // RES-2
 constexpr Millis ack_delay{100};                     // RES-2
 constexpr std::size_t pipe_high_water = 1024 * 1024; // DAT-11
 
@@ -49,8 +49,8 @@ struct Engine::Impl final : Link::Acceptor {
     Config config;
     EngineDeps deps;
     Loop& loop;
-    std::map<Key32, TlsIdentity> identities;   // by own public key
-    std::map<Key32, const Section*> by_peer;   // K-01
+    std::map<Key32, TlsIdentity> identities; // by own public key
+    std::map<Key32, const Section*> by_peer; // K-01
     std::vector<std::shared_ptr<Control>> controls;
     std::map<ConnId, std::shared_ptr<DataConn>> conns;
     std::set<std::shared_ptr<Link>> unauthenticated; // CON-5
@@ -97,8 +97,7 @@ struct Engine::Impl final : Link::Acceptor {
     void announce(Control& c);
     void on_announce(Control& c, const std::vector<Announcement>& list);
     void on_request(Control& c, const Request& r);
-    void tcp_connect(const HostPort& hp, TimePoint deadline,
-                     std::function<void(StreamPtr, const std::string&)> done);
+    void tcp_connect(const HostPort& hp, TimePoint deadline, std::function<void(StreamPtr, const std::string&)> done);
 
     // Data connections
     void pipe_client(const Section& s, StreamPtr stream);
@@ -247,17 +246,19 @@ Status Engine::Impl::start()
     for (const auto& s : config.sections) {
         if (!identities.contains(s.own_public)) {
             auto id = make_identity(s.private_key);
-            if (!id)
+            if (!id) {
+                emit("listen_failed", Level::error, {}, {}, make_error("err_tls_identity"));
                 return make_error("err_tls_identity");
+            }
             identities.emplace(s.own_public, std::move(*id));
         }
         for (const auto& k : s.peers)
             by_peer[k] = &s;
     }
     for (const auto& s : config.sections) {
-        if (s.kind != SectionKind::client)
-            continue;
-        auto served = deps.pipes.serve(s, [this, &s](StreamPtr stream) { pipe_client(s, std::move(stream)); });
+        auto served = s.kind == SectionKind::client
+                          ? deps.pipes.serve(s, [this, &s](StreamPtr stream) { pipe_client(s, std::move(stream)); })
+                          : deps.pipes.prepare(s);
         if (!served) {
             emit("listen_failed", Level::error, {&s, {}, {}, nullptr, {}}, {}, served.error());
             return served.error();
@@ -688,7 +689,8 @@ void Engine::Impl::announce(Control& c)
             continue;
         Announcement a;
         a.key = s.own_public;
-        a.signature = crypto::sign(s.private_key, announce_message(exporter, s.own_public)).value_or(crypto::Signature{});
+        a.signature =
+            crypto::sign(s.private_key, announce_message(exporter, s.own_public)).value_or(crypto::Signature{});
         list.push_back(a);
     }
     for (std::size_t i = 0; i < list.size(); i += 255) {
@@ -863,21 +865,20 @@ void Engine::Impl::connect_data(const std::shared_ptr<DataConn>& d)
         d->state = DState::connecting;
     auto deadline = connect_deadline();
     std::weak_ptr<DataConn> weak = d;
-    deps.network.connect(d->address, d->section->host ? d->section->host->port : 0,
-                         [weak, deadline](StreamPtr s) {
-                             auto d = weak.lock();
-                             if (!d)
-                                 return;
-                             if (!s)
-                                 return d->e.data_connect_failed(*d, "connect");
-                             Preface p;
-                             p.kind = ChannelKind::data;
-                             p.conn_id = d->id;
-                             p.resume = d->linked_once;
-                             p.received = d->linked_once ? d->received : 0;
-                             d->link = Link::outbound(d->e.loop, std::move(s), d->e.identity(d->own), d->peer, p,
-                                                      d->e.timing(deadline), d.get());
-                         });
+    deps.network.connect(d->address, d->section->host ? d->section->host->port : 0, [weak, deadline](StreamPtr s) {
+        auto d = weak.lock();
+        if (!d)
+            return;
+        if (!s)
+            return d->e.data_connect_failed(*d, "connect");
+        Preface p;
+        p.kind = ChannelKind::data;
+        p.conn_id = d->id;
+        p.resume = d->linked_once;
+        p.received = d->linked_once ? d->received : 0;
+        d->link =
+            Link::outbound(d->e.loop, std::move(s), d->e.identity(d->own), d->peer, p, d->e.timing(deadline), d.get());
+    });
 }
 
 void Engine::Impl::data_connect_failed(DataConn& d, const std::string& detail)
@@ -1244,7 +1245,7 @@ void Engine::Impl::forget(DataConn& d)
 
 Json::Object Engine::Impl::status() const
 {
-    constexpr const char* dstates[] = {"connecting", "connecting", "connecting", "connecting",
+    constexpr const char* dstates[] = {"connecting", "connecting",  "connecting", "connecting",
                                        "connected",  "interrupted", "closing"};
     constexpr const char* cstates[] = {"connecting", "connected", "waiting", "given_up"};
     Json::Array data;

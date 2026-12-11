@@ -82,8 +82,8 @@ private:
             char e = t_[i_++];
             if (e == 'u') {
                 unsigned v = 0;
-                if (i_ + 4 > t_.size() || std::from_chars(t_.data() + i_, t_.data() + i_ + 4, v, 16).ptr !=
-                                              t_.data() + i_ + 4)
+                if (i_ + 4 > t_.size() ||
+                    std::from_chars(t_.data() + i_, t_.data() + i_ + 4, v, 16).ptr != t_.data() + i_ + 4)
                     return std::nullopt;
                 i_ += 4;
                 if (v < 0x80) {

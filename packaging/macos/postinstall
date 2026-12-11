@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Configuration folder root-only; loads no instance, restarts loaded ones on upgrade (PKG-3).
+set -e
+install -d -m 0700 -o root -g wheel /etc/switchyard-pipe
+for label in $(launchctl list | awk '$3 ~ /^de\.mo2000\.switchyard-pipe\./ {print $3}'); do
+    launchctl kickstart -k "system/$label" >/dev/null 2>&1 || true
+done
+exit 0

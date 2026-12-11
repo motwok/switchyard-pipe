@@ -87,9 +87,9 @@ bool valid_user(std::string_view user, bool windows)
                is_digits(user.substr(colon + 1)) && to_unsigned(user.substr(0, colon)) &&
                to_unsigned(user.substr(colon + 1));
     }
-    return !user.empty() &&
-           std::none_of(user.begin(), user.end(),
-                        [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == '/' || c == ':'; });
+    return !user.empty() && std::none_of(user.begin(), user.end(), [](char c) {
+        return static_cast<unsigned char>(c) < 0x20 || c == '/' || c == ':';
+    });
 }
 
 struct PendingSection {
@@ -278,8 +278,7 @@ std::optional<HostPort> parse_host_port(std::string_view text)
             return std::nullopt;
     }
     auto p = to_unsigned(port);
-    if (hp.host.empty() || !p || *p < 1 || *p > 65535 ||
-        hp.host.find_first_of(" \t/[]") != std::string::npos)
+    if (hp.host.empty() || !p || *p < 1 || *p > 65535 || hp.host.find_first_of(" \t/[]") != std::string::npos)
         return std::nullopt;
     hp.port = static_cast<std::uint16_t>(*p);
     return hp;
@@ -392,9 +391,8 @@ ConfigResult parse_config(std::string_view text, const ConfigEnv& env)
     if (keepalive_timeout) {
         if (*keepalive_timeout < cfg.general.keepalive_interval)
             check.error(keepalive_timeout_line, "General", "keepalive_timeout", "K-08",
-                        make_error("err_cfg_out_of_range",
-                                   {"keepalive_timeout", std::to_string(*keepalive_timeout),
-                                    std::to_string(cfg.general.keepalive_interval), "86400"}));
+                        make_error("err_cfg_out_of_range", {"keepalive_timeout", std::to_string(*keepalive_timeout),
+                                                            std::to_string(cfg.general.keepalive_interval), "86400"}));
         else
             cfg.general.keepalive_timeout = *keepalive_timeout;
     }

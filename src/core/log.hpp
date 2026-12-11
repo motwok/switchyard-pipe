@@ -5,6 +5,7 @@
 #include "core/message.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -51,6 +52,23 @@ class LogSink {
 public:
     virtual ~LogSink() = default;
     virtual void write(const LogEvent& event, const std::string& text) = 0;
+};
+
+// One line per event for -c (LOG-2).
+class ConsoleSink : public LogSink {
+public:
+    ConsoleSink(std::function<void(std::string_view)> out, std::function<std::int64_t()> clock)
+        : out_(std::move(out)), clock_(std::move(clock))
+    {
+    }
+    void write(const LogEvent& event, const std::string& text) override
+    {
+        out_(format_console_line(iso8601(clock_()), event, text) + "\n");
+    }
+
+private:
+    std::function<void(std::string_view)> out_;
+    std::function<std::int64_t()> clock_;
 };
 
 // Filters by level (LOG-3) and serializes writes from several threads.

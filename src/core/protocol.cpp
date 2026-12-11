@@ -9,9 +9,16 @@ namespace swp {
 namespace {
 
 constexpr std::array<std::uint8_t, 4> magic = {'S', 'Y', 'P', '1'};
-constexpr std::array<std::string_view, 10> reason_names = {
-    "OK",           "PROTOCOL_VERSION",   "NO_SUCH_SECTION",   "MODE_MISMATCH",  "MAX_CONNECTIONS_REACHED",
-    "PIPE_UNAVAILABLE", "UNKNOWN_CONNECTION", "MESSAGE_TOO_LARGE", "SHUTTING_DOWN", "PROTOCOL_ERROR"};
+constexpr std::array<std::string_view, 10> reason_names = {"OK",
+                                                           "PROTOCOL_VERSION",
+                                                           "NO_SUCH_SECTION",
+                                                           "MODE_MISMATCH",
+                                                           "MAX_CONNECTIONS_REACHED",
+                                                           "PIPE_UNAVAILABLE",
+                                                           "UNKNOWN_CONNECTION",
+                                                           "MESSAGE_TOO_LARGE",
+                                                           "SHUTTING_DOWN",
+                                                           "PROTOCOL_ERROR"};
 
 constexpr std::size_t head_size = 9; // magic, ver_min, ver_max, kind
 
@@ -127,10 +134,10 @@ bool frame_valid(const Frame& f, ChannelKind channel)
     };
     using T = FrameType;
     constexpr Rule rules[] = {
-        {T::ping, true, true, 0, 8},        {T::pong, true, true, 0, 8},       {T::request, true, false, 85, 85},
-        {T::accept, true, false, 20, 20},   {T::reject, true, false, 18, 18},  {T::announce, true, false, 97, max_payload},
-        {T::opened, false, true, 0, 0},     {T::failed, false, true, 2, 2},    {T::data, false, true, 0, max_payload},
-        {T::ack, false, true, 8, 8},        {T::fin, false, true, 0, 0},       {T::fin_ack, false, true, 0, 0},
+        {T::ping, true, true, 0, 8},      {T::pong, true, true, 0, 8},      {T::request, true, false, 85, 85},
+        {T::accept, true, false, 20, 20}, {T::reject, true, false, 18, 18}, {T::announce, true, false, 97, max_payload},
+        {T::opened, false, true, 0, 0},   {T::failed, false, true, 2, 2},   {T::data, false, true, 0, max_payload},
+        {T::ack, false, true, 8, 8},      {T::fin, false, true, 0, 0},      {T::fin_ack, false, true, 0, 0},
         {T::abort, false, true, 2, 2},
     };
     auto n = f.payload.size();

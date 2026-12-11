@@ -35,7 +35,8 @@ TEST(Json, ParseEscapesAndWhitespace)
 {
     auto v = Json::parse(" { \"k\" : [ \"\\u00e4\\u20ac\\u0041\\n\\t\\r\\b\\f\\/\" , 12 ] } ");
     ASSERT_TRUE(v);
-    EXPECT_EQ(*v->get("k")->array()->at(0).string(), "\xC3\xA4\xE2\x82\xAC" "A\n\t\r\b\f/");
+    EXPECT_EQ(*v->get("k")->array()->at(0).string(), "\xC3\xA4\xE2\x82\xAC"
+                                                     "A\n\t\r\b\f/");
 }
 
 TEST(Json, ParseErrors)

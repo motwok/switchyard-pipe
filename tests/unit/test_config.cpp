@@ -109,8 +109,8 @@ TEST(Config, ValidDirectSetup)
 TEST(Config, WindowsNamedPipeDefaults)
 {
     Keys s = new_keys();
-    auto r = parse_config("[General]\nlisten_port=1\n" + section("Server", s, new_keys().pub,
-                                                                 "impersonate_user = DOMAIN\\user\n"),
+    auto r = parse_config("[General]\nlisten_port=1\n" +
+                              section("Server", s, new_keys().pub, "impersonate_user = DOMAIN\\user\n"),
                           windows_env());
     ASSERT_TRUE(r.ok());
     const auto& srv = r.config.sections[0];
@@ -134,8 +134,8 @@ TEST(Config, PipePaths)
                          "\npipe_name=C:\\p\\x.sock\nmode=datagram\n",
                      env);
     EXPECT_TRUE(has_rule(r, "K-08", "err_cfg_datagram_socket"));
-    r = parse_config(head + "[Server]\nprivate_key=" + s.priv + "\npublic_key=" + new_keys().pub + "\npipe_name=" +
-                         std::string(101, 'a') + "/\n",
+    r = parse_config(head + "[Server]\nprivate_key=" + s.priv + "\npublic_key=" + new_keys().pub +
+                         "\npipe_name=" + std::string(101, 'a') + "/\n",
                      posix_env());
     EXPECT_TRUE(has_rule(r, "K-06", "err_cfg_path_too_long"));
     auto noenv = posix_env();
@@ -160,11 +160,13 @@ TEST(Config, SyntaxAndValueErrors)
                        "[General]\n[Foo]\n[ReverseClients]\nhost = nohost\nhost = a:1\nhost = a:1\nother = 1\n"
                        "[ReverseClients]\n"
                        "[Server]\nprivate_key = short\npublic_key = short\npublic_key = " +
-                       std::string(43, 'A') + "=\npipe_name = p\nmode = fast\npipe_mode = 0600\nhost = ::1\n"
+                       std::string(43, 'A') +
+                       "=\npipe_name = p\nmode = fast\npipe_mode = 0600\nhost = ::1\n"
                        "listen_port = 1\nlog_level = x\nrecover_timeout = -1\nunknown = 1\n"
                        "impersonate_user = abc\n"
                        "[Client]\nprivate_key = " +
-                       s.priv + "\nprivate_key = " + s.priv + "\npipe_mode = 0800\npipe_owner =\n"
+                       s.priv + "\nprivate_key = " + s.priv +
+                       "\npipe_mode = 0800\npipe_owner =\n"
                        "impersonate_user = 1:1\n";
     auto r = parse_config(text, posix_env());
     auto ids = [&] {
@@ -175,10 +177,10 @@ TEST(Config, SyntaxAndValueErrors)
     }();
     auto count = [&](const std::string& id) { return std::count(ids.begin(), ids.end(), id); };
     EXPECT_EQ(count("err_ini_outside_section"), 1);
-    EXPECT_EQ(count("err_cfg_bad_value"), 8); // log_level x2, listen x2, mode, impersonate, pipe_mode, pipe_owner
-    EXPECT_EQ(count("err_cfg_out_of_range"), 4); // connect_timeout, keepalive_interval, listen_port, recover
+    EXPECT_EQ(count("err_cfg_bad_value"), 8);     // log_level x2, listen x2, mode, impersonate, pipe_mode, pipe_owner
+    EXPECT_EQ(count("err_cfg_out_of_range"), 4);  // connect_timeout, keepalive_interval, listen_port, recover
     EXPECT_EQ(count("err_cfg_duplicate_key"), 2); // log_level, private_key
-    EXPECT_EQ(count("err_cfg_unknown_key"), 5); // nope, other, pipe_mode and unknown in Server, impersonate in Client
+    EXPECT_EQ(count("err_cfg_unknown_key"), 5);   // nope, other, pipe_mode and unknown in Server, impersonate in Client
     EXPECT_EQ(count("err_cfg_duplicate_section"), 2);
     EXPECT_EQ(count("err_cfg_unknown_section"), 1);
     EXPECT_EQ(count("err_cfg_bad_host"), 2);
@@ -289,8 +291,8 @@ TEST(Config, HostPort)
     auto b = parse_host_port("[fe80::1]:1");
     ASSERT_TRUE(b);
     EXPECT_EQ(b->host, "fe80::1");
-    for (const char* bad : {"x", "x:", ":1", "x:0", "x:65536", "::1:5", "[::1]", "[::1]5", "[x]:1", "[::1:1",
-                            "a b:1", "x:1a"})
+    for (const char* bad :
+         {"x", "x:", ":1", "x:0", "x:65536", "::1:5", "[::1]", "[::1]5", "[x]:1", "[::1:1", "a b:1", "x:1a"})
         EXPECT_FALSE(parse_host_port(bad)) << bad;
 }
 
@@ -310,8 +312,7 @@ TEST(Config, FormatIssue)
 {
     Translator en;
     ConfigIssue i{12, "Server", "host", "K-02", make_error("err_cfg_host_not_reverse", {"gw:1"})};
-    EXPECT_EQ(format_issue(i, "a.conf", en),
-              "a.conf:12: [Server] host: " + en.text(i.message) + " (K-02)");
+    EXPECT_EQ(format_issue(i, "a.conf", en), "a.conf:12: [Server] host: " + en.text(i.message) + " (K-02)");
     ConfigIssue w{0, "", "", "", make_error("warn_cfg_keepalive")};
     EXPECT_EQ(format_issue(w, "a.conf", en), "a.conf: " + en.text(w.message));
 }

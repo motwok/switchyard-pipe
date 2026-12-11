@@ -9,8 +9,9 @@ function(switchyard_pipe_target_settings target)
   else()
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
-      # False positive of GCC 12 with -O2/-O3 in std::string concatenation (GCC bug 105329).
-      target_compile_options(${target} PRIVATE -Wno-restrict)
+      # False positives of GCC 12 with -O2/-O3 in std::string concatenation (GCC bug 105329) and in
+      # std::vector insertion into an empty vector (GCC bug 107852).
+      target_compile_options(${target} PRIVATE -Wno-restrict -Wno-stringop-overflow)
     endif()
   endif()
   if(SWITCHYARD_PIPE_COVERAGE AND NOT MSVC)

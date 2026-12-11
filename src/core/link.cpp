@@ -26,7 +26,8 @@ std::shared_ptr<Link> Link::outbound(Loop& loop, StreamPtr stream, const TlsIden
 std::shared_ptr<Link> Link::inbound(Loop& loop, StreamPtr stream, IdentitySelector select, const Timing& timing,
                                     Acceptor* acceptor)
 {
-    std::shared_ptr<Link> link(new Link(loop, std::move(stream), make_server_session(std::move(select)), false, timing));
+    std::shared_ptr<Link> link(
+        new Link(loop, std::move(stream), make_server_session(std::move(select)), false, timing));
     link->acceptor_ = acceptor;
     link->start();
     return link;

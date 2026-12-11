@@ -196,8 +196,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      - name: Build (AlmaLinux 8, glibc 2.28)
+        if: runner.os == 'Linux'
+        run: |
+          # The mirror has a request quota; Docker Hub is the fallback.
+          image=mirror.gcr.io/library/almalinux:8
+          docker pull -q "$image" || { image=docker.io/library/almalinux:8; docker pull -q "$image"; }
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" "$image" sh packaging/linux/build-release.sh "$PRESET" "$VERSION"
+          sudo chown -R "$(id -u):$(id -g)" build
       - name: Build
-        if: runner.os != 'Windows'
+        if: runner.os == 'macOS'
         run: |
           cmake --preset "$PRESET" -DSWITCHYARD_PIPE_VERSION="$VERSION"
           cmake --build --preset "$PRESET"

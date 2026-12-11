@@ -184,3 +184,114 @@ msgstr "Verbindung verloren: {1}"
 
 msgid "msg_connection_closed"
 msgstr "Verbindung geschlossen, {1} Byte gesendet, {2} Byte empfangen"
+
+msgid "err_cli_unknown"
+msgstr "unbekanntes oder falsch platziertes Argument: {1}"
+
+msgid "err_cli_missing_file"
+msgstr "keine Konfigurationsdatei angegeben"
+
+msgid "err_cli_exclusive"
+msgstr "-c, -t und status lassen sich nicht kombinieren"
+
+msgid "err_cli_windows_only"
+msgstr "{1} gibt es nur unter Windows"
+
+msgid "err_cli_bad_name"
+msgstr "ungültiger Instanzname „{1}“: 1 bis 64 Zeichen A-Z a-z 0-9 . _ -"
+
+msgid "cli_hint"
+msgstr "Hilfe mit „switchyard-pipe --help“."
+
+msgid "cli_help"
+msgstr "Verbindet lokale Pipes über TLS 1.3.\n\nAufruf:\n  switchyard-pipe <datei>                      als Dienst starten\n  switchyard-pipe <datei> -c                   im Vordergrund starten, Protokoll auf stderr\n  switchyard-pipe <datei> -t                   Konfiguration prüfen\n  switchyard-pipe <datei> status [--json]      Status der laufenden Instanz zeigen\n  switchyard-pipe --genkey                     neues Schlüsselpaar ausgeben\n  switchyard-pipe --register-service <name>    Windows: Dienst anlegen und starten\n  switchyard-pipe --unregister-service <name>  Windows: Dienst stoppen und entfernen\n  switchyard-pipe --version                    Version ausgeben\n  switchyard-pipe --help                       diese Hilfe ausgeben"
+
+msgid "cli_config_valid"
+msgstr "{1}: die Konfiguration ist gültig"
+
+msgid "cli_registered"
+msgstr "Dienst switchyard-pipe@{1} angelegt und gestartet"
+
+msgid "cli_unregistered"
+msgstr "Dienst switchyard-pipe@{1} gestoppt und entfernt"
+
+msgid "err_genkey"
+msgstr "der Zufallsgenerator ist fehlgeschlagen"
+
+msgid "err_status_none"
+msgstr "keine Instanz {1} antwortet"
+
+msgid "status_head"
+msgstr "switchyard-pipe {1}, Instanz {2}, Prozess {3}, gestartet {4}"
+
+msgid "status_connections"
+msgstr "Datenverbindungen: {1} von höchstens {2}"
+
+msgid "status_data"
+msgstr "Datenverbindungen:"
+
+msgid "status_data_line"
+msgstr "[{1}] {2} mit {3} über {4}: {5}, {6} Byte gesendet, {7} Byte empfangen, {8} Wiederaufnahmen"
+
+msgid "status_control"
+msgstr "Steuerkanäle:"
+
+msgid "status_control_line"
+msgstr "{1} {2} {3} über {4}: {5}"
+
+msgid "status_none"
+msgstr "keine"
+
+msgid "err_file_read"
+msgstr "{1} lässt sich nicht lesen: {2}"
+
+msgid "err_cfg_file_type"
+msgstr "{1} ist keine reguläre Datei"
+
+msgid "err_cfg_file_mode"
+msgstr "{1} muss die Rechte 0600 oder 0400 haben"
+
+msgid "err_cfg_file_owner"
+msgstr "{1} muss dem aktuellen Benutzer, root, SYSTEM oder den Administratoren gehören"
+
+msgid "err_cfg_file_acl"
+msgstr "auf {1} dürfen nur SYSTEM, die Administratoren und der aktuelle Benutzer zugreifen"
+
+msgid "err_system"
+msgstr "{1} ist fehlgeschlagen: {2}"
+
+msgid "err_net_bind"
+msgstr "an {1} lässt sich nicht binden: {2}"
+
+msgid "err_net_no_ipv6"
+msgstr "IPv6 ist nicht verfügbar"
+
+msgid "err_pipe_busy"
+msgstr "{1} ist bereits belegt"
+
+msgid "err_pipe_create"
+msgstr "{1} lässt sich nicht anlegen: {2}"
+
+msgid "err_pipe_owner"
+msgstr "unbekannter Benutzer oder Gruppe: {1}"
+
+msgid "err_socket_dir"
+msgstr "unsicheres oder unbrauchbares Socket-Verzeichnis {1}: {2}"
+
+msgid "err_not_service"
+msgstr "Dieses Programm läuft als Windows-Dienst. Mit -c läuft es in der Konsole."
+
+msgid "err_service_exists"
+msgstr "der Dienst switchyard-pipe@{1} existiert bereits"
+
+msgid "err_service_missing"
+msgstr "der Dienst switchyard-pipe@{1} existiert nicht"
+
+msgid "err_service_timeout"
+msgstr "der Dienst switchyard-pipe@{1} hat nicht rechtzeitig angehalten"
+
+msgid "service_description"
+msgstr "Verbindet lokale Pipes über TLS 1.3 (Konfiguration {1})."
+
+msgid "err_impersonation"
+msgstr "Anmeldung als {1} nicht möglich: {2}"

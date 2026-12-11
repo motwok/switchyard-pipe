@@ -35,6 +35,15 @@ public:
     virtual void post(std::function<void()> fn) = 0;
 };
 
+// The loop of the process.
+class EventLoop : public Loop {
+public:
+    // Runs until quit().
+    virtual void run() = 0;
+    // Thread-safe.
+    virtual void quit() = 0;
+};
+
 // A connected byte stream: TCP, Unix socket or Named Pipe. In message mode (Named Pipes, datagram) every
 // on_data is one message and every write one message.
 class Stream {
@@ -72,8 +81,7 @@ public:
     virtual ~Network() = default;
     // Binds and listens (CON-1); accepted streams go to on_accept. Error err_net_no_ipv6 if the system
     // has no IPv6.
-    virtual Status listen(const std::string& address, std::uint16_t port,
-                          std::function<void(StreamPtr)> on_accept) = 0;
+    virtual Status listen(const std::string& address, std::uint16_t port, std::function<void(StreamPtr)> on_accept) = 0;
     // Stops all listeners.
     virtual void stop_listening() = 0;
     // At start: all addresses of a listen entry (CON-1).
@@ -88,6 +96,8 @@ public:
 class PipeHost {
 public:
     virtual ~PipeHost() = default;
+    // [Server]: what open needs, e.g. the account for IMP-4; an error stops the start.
+    virtual Status prepare(const Section& section) = 0;
     // [Client]: creates the pipe (PIPE-2 .. PIPE-4); new application connections go to on_client.
     virtual Status serve(const Section& section, std::function<void(StreamPtr)> on_client) = 0;
     // [Server]: opens the pipe for one data connection (PIPE-6, IMP); nullptr on failure.

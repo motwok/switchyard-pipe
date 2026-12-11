@@ -8,9 +8,10 @@ using namespace swp;
 
 TEST(Message, ParseCatalog)
 {
-    auto c = Catalog::parse("msgid \"\"\nmsgstr \"header\"\r\n\nmsgid \"a\"\nmsgstr \"x\\ty\\n\\\"q\\\\\"\nmsgid \"b\"\n"
-                            "msgstr \"1\"\nmsgid \"b\"\nmsgstr \"2\"\nmsgstr \"orphan\"\nmsgid noquote\nmsgid \"c\"\n"
-                            "msgstr x\"\nmsgid \"e\"\nmsgstr \"trailing\\\"");
+    auto c =
+        Catalog::parse("msgid \"\"\nmsgstr \"header\"\r\n\nmsgid \"a\"\nmsgstr \"x\\ty\\n\\\"q\\\\\"\nmsgid \"b\"\n"
+                       "msgstr \"1\"\nmsgid \"b\"\nmsgstr \"2\"\nmsgstr \"orphan\"\nmsgid noquote\nmsgid \"c\"\n"
+                       "msgstr x\"\nmsgid \"e\"\nmsgstr \"trailing\\\"");
     EXPECT_EQ(c.size(), 3u);
     EXPECT_EQ(*c.lookup("a"), "x\ty\n\"q\\");
     EXPECT_EQ(*c.lookup("b"), "1");
@@ -85,6 +86,10 @@ TEST(Log, FormatAndFilter)
     EXPECT_EQ(format_console_line("T", e, "text"), "T WARN " + format_fields(e) + " text");
     LogEvent plain{"started", Level::info, {}, {}};
     EXPECT_EQ(format_console_line("T", plain, ""), "T INFO started");
+    std::string line;
+    ConsoleSink console([&](std::string_view s) { line += s; }, [] { return std::int64_t{0}; });
+    console.write(plain, "");
+    EXPECT_EQ(line, "1970-01-01T00:00:00Z INFO started\n");
 
     Capture sink;
     Translator en;

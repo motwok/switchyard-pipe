@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Template of an instance (SVC-5): replace @NAME@ and copy to /Library/LaunchDaemons/. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>de.mo2000.switchyard-pipe.@NAME@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/switchyard-pipe</string>
+    <string>/etc/switchyard-pipe/@NAME@.conf</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+  <key>ExitTimeOut</key>
+  <integer>90</integer>
+</dict>
+</plist>

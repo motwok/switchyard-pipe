@@ -73,8 +73,8 @@ WOLFSSL_CTX* context_for(const TlsIdentity& id, bool server)
         wolfSSL_CTX_free(ctx);
         return nullptr;
     }
-    wolfSSL_CTX_set_verify(ctx, server ? WOLFSSL_VERIFY_PEER | WOLFSSL_VERIFY_FAIL_IF_NO_PEER_CERT : WOLFSSL_VERIFY_PEER,
-                           accept_any);
+    wolfSSL_CTX_set_verify(
+        ctx, server ? WOLFSSL_VERIFY_PEER | WOLFSSL_VERIFY_FAIL_IF_NO_PEER_CERT : WOLFSSL_VERIFY_PEER, accept_any);
     wolfSSL_CTX_SetIORecv(ctx, io_recv);
     wolfSSL_CTX_SetIOSend(ctx, io_send);
     contexts.emplace(key, ctx);
@@ -250,8 +250,8 @@ private:
         }
         const unsigned char* der = wolfSSL_get_chain_cert(chain, 0);
         int len = wolfSSL_get_chain_length(chain, 0);
-        peer_key_ = der && len > 0 ? ed25519_key_of_certificate(ByteView(der, static_cast<std::size_t>(len)))
-                                   : std::nullopt;
+        peer_key_ =
+            der && len > 0 ? ed25519_key_of_certificate(ByteView(der, static_cast<std::size_t>(len))) : std::nullopt;
         if (SWP_FAULT("peer_key") || !peer_key_) {
             fail("certificate key type");
             return false;

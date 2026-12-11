@@ -183,8 +183,9 @@ struct Nat : ::testing::Test {
 
     std::string nat_conf(const std::string& extra = {}, const std::string& general = {})
     {
-        return "[General]\n" + general + "[ReverseClients]\nhost = hub.example:7000\n[Server]\nprivate_key = " +
-               s.priv + "\npublic_key = " + c.pub + "\npipe_name = db1\nhost = hub.example:7000\n" + extra;
+        return "[General]\n" + general +
+               "[ReverseClients]\nhost = hub.example:7000\n[Server]\nprivate_key = " + s.priv +
+               "\npublic_key = " + c.pub + "\npipe_name = db1\nhost = hub.example:7000\n" + extra;
     }
     std::string hub_conf(const std::string& extra = {}, const std::string& general = {})
     {

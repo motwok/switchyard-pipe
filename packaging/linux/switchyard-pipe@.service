@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=switchyard-pipe instance %i
+Documentation=https://github.com/motwok/switchyard-pipe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/switchyard-pipe /etc/switchyard-pipe/%i.conf
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

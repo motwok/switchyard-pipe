@@ -10,5 +10,10 @@ later version. See the LICENSE file for the full text.
 Third-party components
 --------------------------------------------------------------------------------
 
+wolfSSL 5.9.4 (https://github.com/wolfSSL/wolfssl), Copyright (C) 2006-2026 wolfSSL Inc.,
+licensed under the GNU General Public License version 3, is built into the
+program (TLS, Ed25519, X25519, AES-GCM, SHA-256, SHA-512 and random numbers).
+Its source code is available at the address above, tag v5.9.4-stable.
+
 GoogleTest (BSD-3-Clause, Copyright Google Inc.) is used to build the tests
 only and is not contained in any package.

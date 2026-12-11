@@ -54,7 +54,7 @@
       "hidden": true,
       "inherits": "base",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
-      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "CMAKE_OSX_ARCHITECTURES": "arm64" }
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "CMAKE_OSX_ARCHITECTURES": "arm64", "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0" }
     },
     { "name": "windows-x64-debug", "inherits": ["windows", "debug"] },
     { "name": "windows-x64-release", "inherits": ["windows", "release"] },

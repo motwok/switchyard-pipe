@@ -7,7 +7,8 @@ using namespace swp;
 
 TEST(Ini, SectionsEntriesAndComments)
 {
-    auto doc = parse_ini("\xEF\xBB\xBF; comment\r\n  # also\n[General]\nlog_level = DEBUG \r\n\n[ Server ]\nkey=a = b\n");
+    auto doc =
+        parse_ini("\xEF\xBB\xBF; comment\r\n  # also\n[General]\nlog_level = DEBUG \r\n\n[ Server ]\nkey=a = b\n");
     EXPECT_TRUE(doc.errors.empty());
     ASSERT_EQ(doc.sections.size(), 2u);
     EXPECT_EQ(doc.sections[0].name, "General");

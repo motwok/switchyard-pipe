@@ -32,7 +32,8 @@ struct Capture : LogSink {
     void write(const LogEvent& e, const std::string&) override { events.push_back(e); }
     int count(std::string_view name) const
     {
-        return static_cast<int>(std::count_if(events.begin(), events.end(), [&](const LogEvent& e) { return e.name == name; }));
+        return static_cast<int>(
+            std::count_if(events.begin(), events.end(), [&](const LogEvent& e) { return e.name == name; }));
     }
     const LogEvent* last(std::string_view name) const
     {
@@ -59,8 +60,9 @@ struct Node {
         : net(world, std::move(addresses)), pipes(loop), translator(false), logger(sink, translator, Level::debug)
     {
         auto r = parse_config(conf, test_env(windows));
-        EXPECT_TRUE(r.ok()) << (r.errors.empty() ? "" : r.errors[0].message.id + " line " +
-                                                            std::to_string(r.errors[0].line));
+        EXPECT_TRUE(r.ok()) << (r.errors.empty()
+                                    ? ""
+                                    : r.errors[0].message.id + " line " + std::to_string(r.errors[0].line));
         config = r.config;
         engine = std::make_unique<Engine>(config, EngineDeps{loop, net, pipes, logger, [this](unsigned n) {
                                                                  attempts.push_back(n);

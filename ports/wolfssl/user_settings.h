@@ -39,7 +39,14 @@
 #define NO_PWDBASED
 #define NO_PKCS12
 #define NO_PKCS8
+#if defined(__linux__)
+/* Seed from getrandom(); without file system support wolfSSL does not read /dev/urandom. */
+#define WOLFSSL_GETRANDOM
 #define NO_FILESYSTEM
+#elif !defined(__APPLE__)
+#define NO_FILESYSTEM
+#endif
+/* macOS: the seed comes from /dev/urandom, which needs the file system code. */
 #define NO_WOLFSSL_STUB
 #define NO_ERROR_STRINGS
 #define WOLFSSL_NO_SHAKE128

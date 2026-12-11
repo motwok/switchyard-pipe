@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- switchyard-pipe (PKG-1). Built by build-windows.ps1 with -d Version, BinDir, Root and LicenseRtf. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="switchyard-pipe" Manufacturer="Emmo Emminghaus" Version="$(Version)"
+           UpgradeCode="7DA7B916-BAAF-42B1-9001-F941F482FAC6" Scope="perMachine" Compressed="yes">
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of switchyard-pipe is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/motwok/switchyard-pipe" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="switchyard-pipe">
+        <Component Id="Program">
+          <File Id="ProgramExe" Source="$(BinDir)\switchyard-pipe.exe" KeyPath="yes" />
+          <!-- Texts of the event log entries come from the message table in the program (LOG-1, L10N-2). -->
+          <util:EventSource Log="Application" Name="switchyard-pipe" EventMessageFile="[#ProgramExe]"
+                            SupportsErrors="yes" SupportsWarnings="yes" SupportsInformationals="yes" />
+          <Environment Id="Path" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" />
+        </Component>
+        <Component Id="License">
+          <File Source="$(Root)\LICENSE" Name="LICENSE.txt" />
+        </Component>
+        <Component Id="Notice">
+          <File Source="$(Root)\NOTICE" Name="NOTICE.txt" />
+        </Component>
+        <Component Id="Example">
+          <File Source="$(Root)\packaging\example.conf" />
+        </Component>
+        <Component Id="Instances">
+          <File Id="InstancesScript" Source="$(Root)\packaging\windows\instances.ps1" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <!-- Configuration: SYSTEM and administrators only, stays on uninstall (CFG-9). -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DataFolder" Name="switchyard-pipe">
+        <Directory Id="ConfigFolder" Name="Config">
+          <Component Id="Config" Guid="056E4E25-C724-4494-B865-C611A083D6B0" Permanent="yes">
+            <CreateFolder>
+              <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+            </CreateFolder>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="switchyard-pipe" AllowAbsent="no">
+      <ComponentRef Id="Program" />
+      <ComponentRef Id="License" />
+      <ComponentRef Id="Notice" />
+      <ComponentRef Id="Example" />
+      <ComponentRef Id="Instances" />
+      <ComponentRef Id="Config" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+
+    <!-- Running instances switchyard-pipe@* stop for upgrade and uninstall and start again after an upgrade. -->
+    <SetProperty Id="StopInstances" Before="StopInstances" Sequence="execute"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[#InstancesScript]&quot; stop" />
+    <SetProperty Id="ForgetInstances" Before="ForgetInstances" Sequence="execute"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[#InstancesScript]&quot; forget" />
+    <SetProperty Id="StartInstances" Before="StartInstances" Sequence="execute"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[#InstancesScript]&quot; start" />
+    <CustomAction Id="StopInstances" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="ForgetInstances" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="StartInstances" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="StopInstances" Before="StopServices"
+              Condition="Installed AND REMOVE~=&quot;ALL&quot; AND UPGRADINGPRODUCTCODE" />
+      <Custom Action="ForgetInstances" Before="StopServices"
+              Condition="Installed AND REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="StartInstances" Before="InstallFinalize" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

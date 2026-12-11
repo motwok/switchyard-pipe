@@ -31,10 +31,7 @@ struct Edge : ::testing::Test {
     }
     void SetUp() override { world.dns["server.example"] = {"10.0.0.2"}; }
 
-    std::shared_ptr<Wire> wire(std::size_t i)
-    {
-        return world.wires.at(i).lock();
-    }
+    std::shared_ptr<Wire> wire(std::size_t i) { return world.wires.at(i).lock(); }
 };
 
 // A client instance talking to a hand-driven server at 10.0.0.2:7000.
@@ -47,8 +44,9 @@ struct RawServer : Edge {
     {
         raw.identities.push_back(RawPeer::identity(s));
         raw.listen("10.0.0.2", 7000);
-        client = std::make_unique<Node>(loop, world, client_conf(extra, "[ReverseClients]\nhost = server.example:7000\n"),
-                                        std::vector<std::string>{"10.0.0.1"});
+        client =
+            std::make_unique<Node>(loop, world, client_conf(extra, "[ReverseClients]\nhost = server.example:7000\n"),
+                                   std::vector<std::string>{"10.0.0.1"});
         ASSERT_TRUE(client->start());
         loop.run();
         app = client->pipes.connect(pipe_path("app1"));
@@ -116,6 +114,12 @@ TEST_F(Edge, StartFailures)
         test::set_fault({});
         ASSERT_FALSE(r);
         EXPECT_EQ(r.error().id, "err_tls_identity");
+    }
+    {
+        Node server(loop, world, server_conf(), {"10.0.0.2"});
+        server.pipes.fail_prepare.insert(pipe_path("db1"));
+        EXPECT_FALSE(server.start());
+        EXPECT_EQ(server.sink.last("listen_failed")->text.id, "err_impersonation");
     }
     {
         Node client(loop, world, client_conf(), {"10.0.0.1"});
@@ -672,8 +676,10 @@ TEST_F(RawServer, FrameErrorsInterrupt)
         bool after_opened;
     };
     std::vector<Case> cases = {
-        {FrameType::data, bytes("x"), false},         {FrameType::fin, {}, false},
-        {FrameType::fin_ack, {}, true},               {FrameType::failed, encode_code(5), true},
+        {FrameType::data, bytes("x"), false},
+        {FrameType::fin, {}, false},
+        {FrameType::fin_ack, {}, true},
+        {FrameType::failed, encode_code(5), true},
         {FrameType::ack, encode_counter(999), true},
     };
     for (const auto& k : cases) {
@@ -842,8 +848,9 @@ TEST_F(Edge, CorruptTlsRecordInterrupts)
     auto app = client.pipes.connect(pipe_path("app1"));
     loop.run();
     auto w = wire(1);
-    w->side[1].inbox.push_back(Bytes{0x17, 0x03, 0x03, 0x00, 0x20, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-                                     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32});
+    w->side[1].inbox.push_back(Bytes{0x17, 0x03, 0x03, 0x00, 0x20, 1,  2,  3,  4,  5,  6,  7,  8,
+                                     9,    10,   11,   12,   13,   14, 15, 16, 17, 18, 19, 20, 21,
+                                     22,   23,   24,   25,   26,   27, 28, 29, 30, 31, 32});
     Wire::schedule(w, 1);
     loop.run();
     EXPECT_EQ(server.sink.count("connection_interrupted"), 1);

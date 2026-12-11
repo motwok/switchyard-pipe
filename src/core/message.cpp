@@ -69,15 +69,15 @@ std::optional<std::string> Catalog::lookup(std::string_view id) const
 
 const Catalog& english_catalog()
 {
-    static const Catalog c = Catalog::parse(
-        std::string_view(reinterpret_cast<const char*>(catalog_en_us), sizeof(catalog_en_us)));
+    static const Catalog c =
+        Catalog::parse(std::string_view(reinterpret_cast<const char*>(catalog_en_us), sizeof(catalog_en_us)));
     return c;
 }
 
 const Catalog& german_catalog()
 {
-    static const Catalog c = Catalog::parse(
-        std::string_view(reinterpret_cast<const char*>(catalog_de_de), sizeof(catalog_de_de)));
+    static const Catalog c =
+        Catalog::parse(std::string_view(reinterpret_cast<const char*>(catalog_de_de), sizeof(catalog_de_de)));
     return c;
 }
 

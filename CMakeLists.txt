@@ -30,6 +30,7 @@ file(MAKE_DIRECTORY "${SWITCHYARD_PIPE_GENERATED_DIR}")
 configure_file(cmake/version.hpp.in "${SWITCHYARD_PIPE_GENERATED_DIR}/version.hpp" @ONLY)
 
 add_subdirectory(src)
+include(cmake/Packaging.cmake)
 
 if(SWITCHYARD_PIPE_TESTS)
   enable_testing()

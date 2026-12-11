@@ -184,3 +184,114 @@ msgstr "connection lost: {1}"
 
 msgid "msg_connection_closed"
 msgstr "connection closed, {1} bytes sent, {2} bytes received"
+
+msgid "err_cli_unknown"
+msgstr "unknown or misplaced argument: {1}"
+
+msgid "err_cli_missing_file"
+msgstr "no configuration file given"
+
+msgid "err_cli_exclusive"
+msgstr "-c, -t and status cannot be combined"
+
+msgid "err_cli_windows_only"
+msgstr "{1} is only available on Windows"
+
+msgid "err_cli_bad_name"
+msgstr "invalid instance name \"{1}\": 1 to 64 characters A-Z a-z 0-9 . _ -"
+
+msgid "cli_hint"
+msgstr "Run \"switchyard-pipe --help\" for usage."
+
+msgid "cli_help"
+msgstr "Connects local pipes over TLS 1.3.\n\nUsage:\n  switchyard-pipe <file>                       run as a service\n  switchyard-pipe <file> -c                    run in the foreground, log to stderr\n  switchyard-pipe <file> -t                    check the configuration\n  switchyard-pipe <file> status [--json]       show the status of the running instance\n  switchyard-pipe --genkey                     print a new key pair\n  switchyard-pipe --register-service <name>    Windows: register and start a service\n  switchyard-pipe --unregister-service <name>  Windows: stop and remove a service\n  switchyard-pipe --version                    print the version\n  switchyard-pipe --help                       print this help"
+
+msgid "cli_config_valid"
+msgstr "{1}: the configuration is valid"
+
+msgid "cli_registered"
+msgstr "service switchyard-pipe@{1} registered and started"
+
+msgid "cli_unregistered"
+msgstr "service switchyard-pipe@{1} stopped and removed"
+
+msgid "err_genkey"
+msgstr "the random generator failed"
+
+msgid "err_status_none"
+msgstr "no instance {1} answers"
+
+msgid "status_head"
+msgstr "switchyard-pipe {1}, instance {2}, process {3}, started {4}"
+
+msgid "status_connections"
+msgstr "Data connections: {1} of at most {2}"
+
+msgid "status_data"
+msgstr "Data connections:"
+
+msgid "status_data_line"
+msgstr "[{1}] {2} with {3} at {4}: {5}, {6} bytes sent, {7} bytes received, {8} resumptions"
+
+msgid "status_control"
+msgstr "Control channels:"
+
+msgid "status_control_line"
+msgstr "{1} {2} {3} at {4}: {5}"
+
+msgid "status_none"
+msgstr "none"
+
+msgid "err_file_read"
+msgstr "cannot read {1}: {2}"
+
+msgid "err_cfg_file_type"
+msgstr "{1} is not a regular file"
+
+msgid "err_cfg_file_mode"
+msgstr "{1} must have mode 0600 or 0400"
+
+msgid "err_cfg_file_owner"
+msgstr "{1} must belong to the current user, root, SYSTEM or the Administrators"
+
+msgid "err_cfg_file_acl"
+msgstr "{1} may only be accessible to SYSTEM, the Administrators and the current user"
+
+msgid "err_system"
+msgstr "{1} failed: {2}"
+
+msgid "err_net_bind"
+msgstr "cannot listen on {1}: {2}"
+
+msgid "err_net_no_ipv6"
+msgstr "IPv6 is not available"
+
+msgid "err_pipe_busy"
+msgstr "{1} is already in use"
+
+msgid "err_pipe_create"
+msgstr "cannot create {1}: {2}"
+
+msgid "err_pipe_owner"
+msgstr "unknown user or group: {1}"
+
+msgid "err_socket_dir"
+msgstr "unsafe or unusable socket directory {1}: {2}"
+
+msgid "err_not_service"
+msgstr "This program runs as a Windows service. Use -c to run it in the console."
+
+msgid "err_service_exists"
+msgstr "the service switchyard-pipe@{1} already exists"
+
+msgid "err_service_missing"
+msgstr "the service switchyard-pipe@{1} does not exist"
+
+msgid "err_service_timeout"
+msgstr "the service switchyard-pipe@{1} did not stop in time"
+
+msgid "service_description"
+msgstr "Connects local pipes over TLS 1.3 (configuration {1})."
+
+msgid "err_impersonation"
+msgstr "cannot log on as {1}: {2}"

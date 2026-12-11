@@ -61,8 +61,7 @@ std::optional<Key32> ed25519_key_of_certificate(ByteView der)
     ByteView parts = spki && spki->tag == sequence ? spki->value : ByteView{};
     auto alg = take(parts);
     auto bits = take(parts);
-    if (!alg || alg->tag != sequence || !bits || bits->tag != 0x03 || bits->value.size() != 33 ||
-        bits->value[0] != 0)
+    if (!alg || alg->tag != sequence || !bits || bits->tag != 0x03 || bits->value.size() != 33 || bits->value[0] != 0)
         return std::nullopt;
     ByteView alg_parts = alg->value;
     auto oid = take(alg_parts);

@@ -78,7 +78,7 @@ struct ConfigIssue {
     int line = 0;
     std::string section; // "Server", "Client", "General", "ReverseClients" or empty
     std::string key;
-    std::string rule;    // "K-01" .. "K-10"; empty for warnings
+    std::string rule; // "K-01" .. "K-10"; empty for warnings
     Error message;
 };
 

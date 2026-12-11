@@ -1,0 +1,18 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# No instance is enabled (PKG-2); running instances restart on upgrade.
+set -e
+install -d -m 0700 -o root -g root /etc/switchyard-pipe
+if [ -d /run/systemd/system ]; then
+    systemd-tmpfiles --create switchyard-pipe.conf || true
+    systemctl daemon-reload || true
+    case "$1" in
+    configure | 2)
+        [ "$1" = 2 ] || [ -n "$2" ] || exit 0
+        systemctl try-restart 'switchyard-pipe@*.service' || true
+        ;;
+    esac
+else
+    install -d -m 0755 /run/switchyard-pipe
+fi
+exit 0
