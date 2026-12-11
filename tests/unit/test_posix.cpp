@@ -16,8 +16,12 @@
 #include <fstream>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include <sys/wait.h>
+#ifdef __linux__
+#include <sys/syscall.h>
+#endif
 
 using namespace swp;
 using namespace swp::posix;
@@ -468,7 +472,7 @@ TEST_F(PosixPipe, Errors)
         SavedApi keep;
         c.setup();
         auto s = section(std::string(c.name) + ".sock");
-        s.pipe_owner = "0";
+        s.pipe_owner = std::to_string(geteuid()); // possible without root
         EXPECT_EQ(pipes.serve(s, [](StreamPtr) {}).error().id, "err_pipe_create") << c.name;
         EXPECT_FALSE(std::filesystem::exists(s.pipe.path)) << c.name;
     }
@@ -524,6 +528,36 @@ TEST(PosixCredentials, ThreadIdentity)
     } else {
         EXPECT_FALSE(thread_become(0, 0));
     }
+}
+
+// The calls without root rights: the system calls are replaced.
+TEST(PosixCredentials, ThreadIdentityCalls)
+{
+    SavedApi keep;
+#ifdef __linux__
+    static long fail_at;
+    static std::vector<long> calls;
+    api().syscall = [](long n, ...) -> long {
+        calls.push_back(n);
+        return n == fail_at ? ((errno = EPERM), -1L) : 0L;
+    };
+    fail_at = SYS_setresuid;
+    calls.clear();
+    EXPECT_FALSE(thread_become(geteuid() + 1, getegid()));
+    EXPECT_EQ(calls.size(), 6u); // setgroups, setresgid, setresuid and the way back
+    fail_at = -1;
+    calls.clear();
+    EXPECT_TRUE(thread_become(geteuid() + 1, getegid()));
+    thread_restore();
+    EXPECT_EQ(calls.size(), 6u);
+#else
+    static int calls;
+    calls = 0;
+    api().setugid = [](uid_t, gid_t) { return ++calls, 0; };
+    EXPECT_TRUE(thread_become(geteuid() + 1, getegid()));
+    thread_restore();
+    EXPECT_EQ(calls, 2);
+#endif
 }
 
 TEST_F(PosixPipe, OpenFinishingAfterDestruction)
@@ -808,7 +842,21 @@ TEST(PosixSystemTest, JournalAndReadiness)
         e.level = level;
         sink->write(e, level == Level::debug ? "" : "text");
     }
+    api().socket = [](int, int, int) { return (errno = EMFILE), -1; };
+    sink->write(e, "no journal: syslog");
+    api().socket = keep.saved.socket;
     std::filesystem::remove_all(dir);
+}
+#endif
+#ifdef __APPLE__
+TEST(PosixSystemTest, UnifiedLog)
+{
+    auto sink = make_service_sink("ut");
+    LogEvent e{"connection_lost", Level::error, {}, make_error("msg_connection_lost", {"x"})};
+    for (auto level : {Level::error, Level::warn, Level::info, Level::debug}) {
+        e.level = level;
+        sink->write(e, level == Level::debug ? "" : "text");
+    }
 }
 #endif
 

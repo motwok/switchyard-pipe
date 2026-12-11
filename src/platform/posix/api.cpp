@@ -2,6 +2,9 @@
 #include "platform/posix/api.hpp"
 
 #include <fcntl.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#endif
 
 #include <cstring>
 
@@ -13,6 +16,12 @@ Api& api()
         Api x;
         x.become = thread_become;
         x.restore = thread_restore;
+#ifdef __APPLE__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        x.setugid = pthread_setugid_np; // deprecated since macOS 26, still the only per-thread identity (IMP-5)
+#pragma clang diagnostic pop
+#endif
         return x;
     }();
     return a;
