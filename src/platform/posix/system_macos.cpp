@@ -34,6 +34,9 @@ private:
 
 } // namespace
 
+// Deprecated since macOS 26, still the only per-thread identity (IMP-5).
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 bool thread_become(uid_t uid, gid_t gid)
 {
     changed = uid != geteuid() || gid != getegid();
@@ -46,6 +49,7 @@ void thread_restore()
         pthread_setugid_np(KAUTH_UID_NONE, KAUTH_GID_NONE);
     changed = false;
 }
+#pragma clang diagnostic pop
 
 bool german_language()
 {
