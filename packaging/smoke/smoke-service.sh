@@ -48,6 +48,12 @@ host = 127.0.0.1:$port
 CONF
 chmod 0600 "$work/client.conf"
 sh -c "$start"
+i=0
+until "$program" /etc/switchyard-pipe/smoke.conf status >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ $i -lt 300 ] || { echo "service not ready"; exit 1; }
+    sleep 0.1
+done
 "$program" "$work/client.conf" -c 2>"$work/client.log" &
 pids="$pids $!"
 python3 "$here/echo.py" keep "$work/app.sock" 120 &
