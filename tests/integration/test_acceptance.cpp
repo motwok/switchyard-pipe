@@ -151,8 +151,9 @@ TEST_F(Acceptance, A03_BehindNat)
                     break;
                 peers.pop_back();
             }
-            if (i > 0)
+            if (i > 0) {
                 EXPECT_TRUE(round_trip(*peers.back(), "nat " + std::to_string(i)));
+            }
         }
         ASSERT_EQ(peers.size(), 3u);
         EXPECT_EQ(svc.clients.size(), 3u);
