@@ -75,8 +75,8 @@ bool thread_become(uid_t uid, gid_t gid)
     saved_groups.resize(static_cast<std::size_t>(getgroups(0, nullptr)));
     getgroups(static_cast<int>(saved_groups.size()), saved_groups.data());
     // Raw system calls change only this thread (IMP-5); glibc would change all threads.
-    bool ok = syscall(SYS_setgroups, 0, nullptr) == 0 && syscall(SYS_setresgid, -1, gid, -1) == 0 &&
-              syscall(SYS_setresuid, -1, uid, -1) == 0;
+    bool ok = api().syscall(SYS_setgroups, 0, nullptr) == 0 && api().syscall(SYS_setresgid, -1, gid, -1) == 0 &&
+              api().syscall(SYS_setresuid, -1, uid, -1) == 0;
     if (!ok)
         thread_restore();
     return ok;
@@ -86,9 +86,9 @@ void thread_restore()
 {
     if (!changed)
         return;
-    syscall(SYS_setresuid, -1, 0, -1);
-    syscall(SYS_setresgid, -1, saved_gid, -1);
-    syscall(SYS_setgroups, saved_groups.size(), saved_groups.data());
+    api().syscall(SYS_setresuid, -1, 0, -1);
+    api().syscall(SYS_setresgid, -1, saved_gid, -1);
+    api().syscall(SYS_setgroups, saved_groups.size(), saved_groups.data());
     changed = false;
 }
 

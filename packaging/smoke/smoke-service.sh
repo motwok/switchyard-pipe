@@ -61,6 +61,8 @@ until "$program" /etc/switchyard-pipe/smoke.conf status --json 2>/dev/null | gre
 done
 before=$(python3 -c 'import time; print(int(time.time() * 1000))')
 sh -c "$stop"
+# Some service managers return before the process has ended.
+while pgrep -f "/etc/switchyard-pipe/smoke.conf" >/dev/null; do sleep 0.05; done
 after=$(python3 -c 'import time; print(int(time.time() * 1000))')
 echo "service stopped in $((after - before)) ms"
 [ $((after - before)) -le 4000 ]
