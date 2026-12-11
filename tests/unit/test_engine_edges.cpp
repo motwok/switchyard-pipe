@@ -806,6 +806,67 @@ TEST_F(RawClient, SignedAnnouncements)
     EXPECT_EQ(*hub.sink.last("protocol_error")->text.args.begin(), "announce signature");
 }
 
+TEST_F(RawClient, ConnectionWaitsForTheAnnouncement)
+{
+    // CTL-12: a client without host waits while an inbound channel has not announced yet.
+    Keys x = new_keys();
+    Keys c2 = new_keys();
+    Node hub(loop, world,
+             "[General]\nlisten_port = 7000\nconnect_timeout = 5\n[Client]\nprivate_key = " + c.priv +
+                 "\npublic_key = " + s.pub + "\npipe_name = app1\n[Client]\nprivate_key = " + c2.priv +
+                 "\npublic_key = " + x.pub + "\npipe_name = app2\n",
+             {"10.0.0.2"});
+    ASSERT_TRUE(hub.start());
+    auto announce = [&](RawPeer& p, const Keys& signer) {
+        auto exp = *p.link->exporter(announce_label, 32);
+        Announcement a;
+        a.key = signer.key;
+        a.signature = *crypto::sign(*parse_key_text(signer.priv), announce_message(exp, signer.key));
+        p.send(FrameType::announce, encode_announce({a}));
+        loop.run();
+    };
+    RawPeer first(loop, world);
+    first.connect("10.0.0.2", 7000, RawPeer::identity(s), c.key, Preface{});
+    loop.run();
+    auto waiting = hub.pipes.connect(pipe_path("app1"));
+    loop.run();
+    EXPECT_FALSE(waiting->ended);
+    announce(first, s);
+    EXPECT_TRUE(first.got(FrameType::request));
+    first.link->close();
+    loop.run();
+
+    // Still waiting for another channel after an unrelated announcement, then that channel ends.
+    RawPeer second(loop, world);
+    second.connect("10.0.0.2", 7000, RawPeer::identity(s), c.key, Preface{});
+    RawPeer third(loop, world);
+    third.connect("10.0.0.2", 7000, RawPeer::identity(x), c2.key, Preface{});
+    loop.run();
+    auto late = hub.pipes.connect(pipe_path("app1"));
+    loop.run();
+    announce(second, x);
+    EXPECT_FALSE(late->ended);
+    third.link->close();
+    loop.run();
+    EXPECT_TRUE(late->ended);
+    EXPECT_EQ(hub.sink.count("no_control_channel"), 1);
+
+    // Gone while waiting (DAT-3); a channel that never announced holds nothing after connect_timeout.
+    RawPeer silent(loop, world);
+    silent.connect("10.0.0.2", 7000, RawPeer::identity(x), c2.key, Preface{});
+    loop.run();
+    auto expired = hub.pipes.connect(pipe_path("app1"));
+    loop.advance(seconds(5));
+    EXPECT_TRUE(expired->ended);
+    auto direct = hub.pipes.connect(pipe_path("app1"));
+    loop.run();
+    EXPECT_TRUE(direct->ended);
+    EXPECT_EQ(hub.sink.count("no_control_channel"), 2);
+    silent.link->close();
+    loop.run();
+    EXPECT_EQ(hub.sink.count("no_control_channel"), 2);
+}
+
 TEST_F(Edge, StopReleasesEverything)
 {
     Node server(loop, world, server_conf(), {"10.0.0.2"});
