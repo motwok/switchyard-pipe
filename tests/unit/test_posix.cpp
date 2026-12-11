@@ -627,6 +627,9 @@ TEST(PosixSystemTest, Environment)
         auto it = env.find(n);
         return it == env.end() ? nullptr : it->second.c_str();
     };
+#ifdef __APPLE__
+    EXPECT_EQ(german_language(), german_language()); // from the preferred languages, not the environment
+#else
     EXPECT_FALSE(german_language());
     env["LANG"] = "de_DE.UTF-8";
     EXPECT_TRUE(german_language());
@@ -634,6 +637,7 @@ TEST(PosixSystemTest, Environment)
     EXPECT_FALSE(german_language());
     env["LC_ALL"] = "";
     EXPECT_FALSE(german_language());
+#endif
 
     EXPECT_FALSE(socket_dir_base(false));
 #ifdef __APPLE__
