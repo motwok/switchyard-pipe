@@ -20,6 +20,16 @@ function Invoke-Msi([string[]] $Arguments) {
 function Assert([bool] $Condition, [string] $What) {
     if (-not $Condition) { throw "smoke test failed: $What" }
 }
+# The client fails pipe connections while the server is not listening yet.
+function Wait-Ready([string] $Conf) {
+    $deadline = (Get-Date).AddSeconds(30)
+    while ($true) {
+        & $exe $Conf status *> $null
+        if ($LASTEXITCODE -eq 0) { return }
+        Assert ((Get-Date) -lt $deadline) "ready: $Conf"
+        Start-Sleep -Milliseconds 100
+    }
+}
 
 $msi = "$Dir\switchyard-pipe-$Version-$Arch.msi"
 Invoke-Msi @('/i', $msi, '/qn')
@@ -88,6 +98,7 @@ while (-not (Get-ChildItem '\\.\pipe\' | Where-Object { $_.Name -eq $echo })) {
 }
 $server =Start-Process -FilePath $exe -ArgumentList "`"$work\smoke-server.conf`" -c" -PassThru -NoNewWindow `
     -RedirectStandardError "$work\server.log"
+Wait-Ready "$work\smoke-server.conf"
 $client = Start-Process -FilePath $exe -ArgumentList "`"$work\smoke-client.conf`" -c" -PassThru -NoNewWindow `
     -RedirectStandardError "$work\client.log"
 try {
@@ -161,6 +172,7 @@ $me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 & $exe --register-service smoke
 Assert ($LASTEXITCODE -eq 0) 'register the service (SVC-6)'
 Assert ((Get-Service 'switchyard-pipe@smoke').Status -eq 'Running') 'service running (SVC-2)'
+Wait-Ready $service
 $client = Start-Process -FilePath $exe -ArgumentList "`"$work\smoke-client2.conf`" -c" -PassThru -NoNewWindow `
     -RedirectStandardError "$work\client2.log"
 try {

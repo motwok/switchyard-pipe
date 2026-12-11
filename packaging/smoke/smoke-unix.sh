@@ -52,6 +52,13 @@ while [ ! -S "$work/echo.sock" ] && [ $i -lt 300 ]; do
 done
 "$program" "$work/smoke-server.conf" -c 2>"$work/server.log" &
 pids="$pids $!"
+# The client fails pipe connections while the server is not listening yet.
+i=0
+until "$program" "$work/smoke-server.conf" status >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ $i -lt 300 ] || { echo "server not ready"; exit 1; }
+    sleep 0.1
+done
 "$program" "$work/smoke-client.conf" -c 2>"$work/client.log" &
 pids="$pids $!"
 python3 "$here/echo.py" send "$work/app.sock" "hello through switchyard-pipe"
