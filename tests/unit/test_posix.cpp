@@ -530,17 +530,24 @@ TEST(PosixCredentials, ThreadIdentity)
     }
 }
 
+#ifdef __linux__
+namespace {
+long fail_at;
+std::vector<long> calls;
+long fake_syscall(long n, ...)
+{
+    calls.push_back(n);
+    return n == fail_at ? ((errno = EPERM), -1L) : 0L;
+}
+} // namespace
+#endif
+
 // The calls without root rights: the system calls are replaced.
 TEST(PosixCredentials, ThreadIdentityCalls)
 {
     SavedApi keep;
 #ifdef __linux__
-    static long fail_at;
-    static std::vector<long> calls;
-    api().syscall = [](long n, ...) -> long {
-        calls.push_back(n);
-        return n == fail_at ? ((errno = EPERM), -1L) : 0L;
-    };
+    api().syscall = fake_syscall;
     fail_at = SYS_setresuid;
     calls.clear();
     EXPECT_FALSE(thread_become(geteuid() + 1, getegid()));
