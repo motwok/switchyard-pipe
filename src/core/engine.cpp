@@ -53,6 +53,8 @@ struct Engine::Impl final : Link::Acceptor {
     std::map<Key32, const Section*> by_peer; // K-01
     std::vector<std::shared_ptr<Control>> controls;
     std::map<ConnId, std::shared_ptr<DataConn>> conns;
+    // CTL-12: waiting for an ANNOUNCE
+    std::vector<std::weak_ptr<DataConn>> unbound;
     std::set<std::shared_ptr<Link>> unauthenticated; // CON-5
     std::size_t active = 0;                          // DAT-8
     bool stopping = false;
@@ -96,6 +98,9 @@ struct Engine::Impl final : Link::Acceptor {
     void remove_control(Control& c);
     void announce(Control& c);
     void on_announce(Control& c, const std::vector<Announcement>& list);
+    std::shared_ptr<Control> bound_control(const Key32& peer) const;
+    bool announce_pending() const;
+    void retry_unbound();
     void on_request(Control& c, const Request& r);
     void tcp_connect(const HostPort& hp, TimePoint deadline, std::function<void(StreamPtr, const std::string&)> done);
 
@@ -137,6 +142,9 @@ struct Control final : Link::Owner, std::enable_shared_from_this<Control> {
     Key32 own{};
     Key32 peer{};
     std::set<Key32> bound; // CTL-8
+    // Inbound: first ANNOUNCE received.
+    bool announced = false;
+    TimePoint accepted{};
     std::vector<std::weak_ptr<DataConn>> waiting;
     std::size_t users = 0; // on-demand (CTL-2)
 
@@ -425,6 +433,7 @@ void Engine::Impl::accept_control(const std::shared_ptr<Link>& link)
     c->address = link->peer();
     c->state = CState::connected;
     c->link = link;
+    c->accepted = loop.now();
     for (auto old : std::vector(controls)) {
         if (!old->outbound && old->own == c->own && old->peer == c->peer) { // CTL-10
             emit("control_replaced", Level::info, old->ctx());
@@ -656,6 +665,7 @@ void Engine::Impl::control_down(Control& c, const std::string& detail)
         schedule_retry(c);
     else
         remove_control(c);
+    retry_unbound();
 }
 
 void Engine::Impl::schedule_retry(Control& c)
@@ -720,6 +730,41 @@ void Engine::Impl::on_announce(Control& c, const std::vector<Announcement>& list
             }
         }
         c.bound.insert(a.key);
+    }
+    c.announced = true;
+    retry_unbound();
+}
+
+std::shared_ptr<Control> Engine::Impl::bound_control(const Key32& peer) const
+{
+    for (const auto& x : controls)
+        if (x->bound.contains(peer))
+            return x;
+    return nullptr;
+}
+
+// CTL-12: an inbound channel announces right after it is established.
+bool Engine::Impl::announce_pending() const
+{
+    return std::any_of(controls.begin(), controls.end(), [&](const auto& x) {
+        return !x->outbound && !x->announced && loop.now() - x->accepted < seconds(config.general.connect_timeout);
+    });
+}
+
+void Engine::Impl::retry_unbound()
+{
+    for (const auto& w : std::exchange(unbound, {})) {
+        auto d = w.lock();
+        if (!d)
+            continue;
+        if (auto c = bound_control(d->peer))
+            send_request(*c, *d);
+        else if (announce_pending())
+            unbound.push_back(d);
+        else {
+            emit("no_control_channel", Level::warn, d->ctx());
+            close_conn(*d, false);
+        }
     }
 }
 
@@ -807,9 +852,11 @@ void Engine::Impl::pipe_client(const Section& s, StreamPtr stream)
     d->pipe = std::move(stream);
     std::shared_ptr<Control> c;
     if (!s.host) { // CTL-9
-        for (const auto& x : controls)
-            if (x->bound.contains(s.peers[0]))
-                c = x;
+        c = bound_control(s.peers[0]);
+        if (!c && announce_pending()) { // CTL-12
+            unbound.push_back(d);
+            return;
+        }
     } else {
         bool reverse = std::any_of(config.reverse_clients.begin(), config.reverse_clients.end(),
                                    [&](const HostPort& h) { return h.text == s.host->text; });
