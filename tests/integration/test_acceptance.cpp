@@ -143,10 +143,19 @@ TEST_F(Acceptance, A03_BehindNat)
         App app(*p, pipe(server_behind ? "app1" : "app2"), PipeMode::stream);
         std::vector<std::shared_ptr<Peer>> peers;
         for (int i = 0; i < 3; ++i) {
-            peers.push_back(app.open());
-            ASSERT_TRUE(peers.back());
-            EXPECT_TRUE(round_trip(*peers.back(), "nat " + std::to_string(i)));
+            // Until the ANNOUNCE has arrived the listening end has no channel for the client (CTL-8, CTL-9).
+            for (int attempt = 0; attempt < 50; ++attempt) {
+                peers.push_back(app.open());
+                ASSERT_TRUE(peers.back());
+                if (i > 0 || round_trip(*peers.back(), "nat 0"))
+                    break;
+                peers.pop_back();
+            }
+            if (i > 0) {
+                EXPECT_TRUE(round_trip(*peers.back(), "nat " + std::to_string(i)));
+            }
         }
+        ASSERT_EQ(peers.size(), 3u);
         EXPECT_EQ(svc.clients.size(), 3u);
         EXPECT_EQ(nat.count("control_connected"), 1u);
         EXPECT_EQ((server_behind ? c : s).count("control_connected"), 1u);
