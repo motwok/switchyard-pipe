@@ -41,6 +41,9 @@ std::vector<std::string_view> event_names();
 
 // "<event> key=value ..."; values with spaces, quotes or '=' are quoted.
 std::string format_fields(const LogEvent& event);
+// UTC seconds since 1970 as "2026-12-09T10:00:00Z" (LOG-2, STAT-3).
+std::string iso8601(std::int64_t seconds);
+
 // "<time> <LEVEL> <event> key=value ... <text>" (LOG-2).
 std::string format_console_line(std::string_view time, const LogEvent& event, const std::string& text);
 

@@ -99,3 +99,12 @@ TEST(Log, FormatAndFilter)
     EXPECT_EQ(sink.lines[0].second, en.text("err_ini_bad_section"));
     EXPECT_EQ(sink.lines[1].second, "");
 }
+
+TEST(Log, Iso8601)
+{
+    EXPECT_EQ(iso8601(0), "1970-01-01T00:00:00Z");
+    EXPECT_EQ(iso8601(1796810462), "2026-12-09T10:01:02Z");
+    EXPECT_EQ(iso8601(951782400), "2000-02-29T00:00:00Z");
+    EXPECT_EQ(iso8601(-1), "1969-12-31T23:59:59Z");
+    EXPECT_EQ(iso8601(-62135596800), "0001-01-01T00:00:00Z");
+}

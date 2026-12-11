@@ -17,7 +17,9 @@ add_library(switchyard_pipe_core STATIC
   core/fault.cpp
   core/ini.cpp
   core/json.cpp
+  core/engine.cpp
   core/keys.cpp
+  core/link.cpp
   core/log.cpp
   core/message.cpp
   core/protocol.cpp

@@ -94,3 +94,93 @@ msgstr "keepalive_timeout sollte mindestens doppelt so groß sein wie keepalive_
 
 msgid "warn_cfg_reverse_unused"
 msgstr "[ReverseClients] host {1} wird von keiner Sektion verwendet"
+
+msgid "err_tls_identity"
+msgstr "das Zertifikat für einen private_key lässt sich nicht erzeugen"
+
+msgid "msg_started"
+msgstr "switchyard-pipe {1} gestartet mit {2}: {3} Sektionen, wartet auf {4}"
+
+msgid "msg_stopped"
+msgstr "switchyard-pipe beendet"
+
+msgid "msg_shutdown_forced"
+msgstr "shutdown_timeout abgelaufen, alle Verbindungen werden geschlossen"
+
+msgid "msg_config_invalid"
+msgstr "{1}"
+
+msgid "msg_config_warning"
+msgstr "{1}"
+
+msgid "msg_listen_failed"
+msgstr "kann nicht auf {1} warten"
+
+msgid "msg_ipv6_unavailable"
+msgstr "IPv6 ist nicht verfügbar, nur IPv4"
+
+msgid "msg_unauthenticated_limit"
+msgstr "zu viele nicht authentifizierte Verbindungen, neue werden geschlossen"
+
+msgid "msg_status_unavailable"
+msgstr "kein Status-Endpunkt: XDG_RUNTIME_DIR bzw. TMPDIR ist nicht gesetzt"
+
+msgid "msg_auth_failed"
+msgstr "Authentifizierung gescheitert: {1}"
+
+msgid "msg_protocol_error"
+msgstr "Protokollfehler: {1}"
+
+msgid "msg_control_connected"
+msgstr "Steuerkanal mit {1} aufgebaut"
+
+msgid "msg_control_disconnected"
+msgstr "Steuerkanal geschlossen: {1}"
+
+msgid "msg_control_retry"
+msgstr "Steuerkanal: Versuch {1} in {2} s"
+
+msgid "msg_control_gave_up"
+msgstr "Steuerkanal: aufgegeben nach {1} gescheiterten Versuchen"
+
+msgid "msg_control_replaced"
+msgstr "Steuerkanal durch einen neueren ersetzt"
+
+msgid "msg_no_control_channel"
+msgstr "kein Steuerkanal für diese Verbindung"
+
+msgid "msg_connection_requested"
+msgstr "Verbindung angefordert"
+
+msgid "msg_connection_opened"
+msgstr "Verbindung geöffnet"
+
+msgid "msg_connection_rejected"
+msgstr "Verbindung abgelehnt"
+
+msgid "msg_connect_failed"
+msgstr "Verbindung gescheitert: {1}"
+
+msgid "msg_pipe_open_failed"
+msgstr "die Pipe {1} lässt sich nicht öffnen"
+
+msgid "msg_max_connections_reached"
+msgstr "Grenze von {1} Verbindungen erreicht"
+
+msgid "msg_message_too_large"
+msgstr "Nachricht mit {1} Byte ist größer als 65535 Byte"
+
+msgid "msg_keepalive_timeout"
+msgstr "kein Lebenszeichen von der Gegenseite"
+
+msgid "msg_connection_interrupted"
+msgstr "Verbindung unterbrochen: {1}"
+
+msgid "msg_connection_resumed"
+msgstr "Verbindung wiederaufgenommen"
+
+msgid "msg_connection_lost"
+msgstr "Verbindung verloren: {1}"
+
+msgid "msg_connection_closed"
+msgstr "Verbindung geschlossen, {1} Byte gesendet, {2} Byte empfangen"

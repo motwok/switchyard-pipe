@@ -94,3 +94,93 @@ msgstr "keepalive_timeout should be at least twice keepalive_interval"
 
 msgid "warn_cfg_reverse_unused"
 msgstr "[ReverseClients] host {1} is not used by any section"
+
+msgid "err_tls_identity"
+msgstr "cannot create the certificate for a private_key"
+
+msgid "msg_started"
+msgstr "switchyard-pipe {1} started with {2}: {3} sections, listening on {4}"
+
+msgid "msg_stopped"
+msgstr "switchyard-pipe stopped"
+
+msgid "msg_shutdown_forced"
+msgstr "shutdown_timeout reached, closing all connections"
+
+msgid "msg_config_invalid"
+msgstr "{1}"
+
+msgid "msg_config_warning"
+msgstr "{1}"
+
+msgid "msg_listen_failed"
+msgstr "cannot listen on {1}"
+
+msgid "msg_ipv6_unavailable"
+msgstr "IPv6 is not available, listening on IPv4 only"
+
+msgid "msg_unauthenticated_limit"
+msgstr "too many unauthenticated connections, closing new ones"
+
+msgid "msg_status_unavailable"
+msgstr "no status endpoint: XDG_RUNTIME_DIR or TMPDIR is not set"
+
+msgid "msg_auth_failed"
+msgstr "authentication failed: {1}"
+
+msgid "msg_protocol_error"
+msgstr "protocol error: {1}"
+
+msgid "msg_control_connected"
+msgstr "control channel with {1} established"
+
+msgid "msg_control_disconnected"
+msgstr "control channel closed: {1}"
+
+msgid "msg_control_retry"
+msgstr "control channel: attempt {1} in {2} s"
+
+msgid "msg_control_gave_up"
+msgstr "control channel: giving up after {1} failed attempts"
+
+msgid "msg_control_replaced"
+msgstr "control channel replaced by a newer one"
+
+msgid "msg_no_control_channel"
+msgstr "no control channel for this connection"
+
+msgid "msg_connection_requested"
+msgstr "connection requested"
+
+msgid "msg_connection_opened"
+msgstr "connection opened"
+
+msgid "msg_connection_rejected"
+msgstr "connection rejected"
+
+msgid "msg_connect_failed"
+msgstr "connection failed: {1}"
+
+msgid "msg_pipe_open_failed"
+msgstr "cannot open the pipe {1}"
+
+msgid "msg_max_connections_reached"
+msgstr "limit of {1} connections reached"
+
+msgid "msg_message_too_large"
+msgstr "message of {1} bytes is larger than 65535 bytes"
+
+msgid "msg_keepalive_timeout"
+msgstr "no sign of life from the peer"
+
+msgid "msg_connection_interrupted"
+msgstr "connection interrupted: {1}"
+
+msgid "msg_connection_resumed"
+msgstr "connection resumed"
+
+msgid "msg_connection_lost"
+msgstr "connection lost: {1}"
+
+msgid "msg_connection_closed"
+msgstr "connection closed, {1} bytes sent, {2} bytes received"
