@@ -1,12 +1,16 @@
 {
   "name": "switchyard-pipe",
   "version-string": "0.0.0",
-  "builtin-baseline": "c3be54d72ec5fbddd98a516d54e6ccf1d9605251",
-  "dependencies": ["wolfssl"],
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "dependencies": [
+    "wolfssl"
+  ],
   "features": {
     "tests": {
       "description": "Unit and integration tests",
-      "dependencies": ["gtest"]
+      "dependencies": [
+        "gtest"
+      ]
     }
   }
 }
