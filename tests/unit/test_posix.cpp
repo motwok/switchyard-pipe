@@ -689,7 +689,7 @@ struct EnvDir {
                 return runtime.c_str();
             return nullptr;
         };
-        api().geteuid = [] { return uid_t{1000}; };
+        api().geteuid = [] { return ::geteuid() == 0 ? uid_t{1000} : ::geteuid(); }; // never root
     }
     ~EnvDir() { std::filesystem::remove_all(base); }
 };
@@ -759,7 +759,7 @@ TEST(PosixSystemTest, RunFailures)
     {
         SavedApi keep;
         api().getenv = [](const char*) -> const char* { return nullptr; };
-        api().geteuid = [] { return uid_t{1000}; };
+        api().geteuid = [] { return ::geteuid() == 0 ? uid_t{1000} : ::geteuid(); }; // never root
         EXPECT_EQ(sys.run("x", true, [](InstanceHost& host) { return host.serve_status([](StreamPtr) {}) ? 1 : 0; }),
                   0); // no socket directory: no status endpoint
     }
