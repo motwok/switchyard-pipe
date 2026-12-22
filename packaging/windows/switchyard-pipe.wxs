@@ -57,6 +57,17 @@
 
     <ui:WixUI Id="WixUI_Minimal" />
     <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+    <!-- The pictures are white: in high contrast the text on them would be invisible. -->
+    <Property Id="HIGHCONTRAST">
+      <RegistrySearch Root="HKCU" Key="Control Panel\Accessibility\HighContrast" Name="Flags" Type="raw" />
+    </Property>
+    <SetProperty Id="BannerBmp" Value="WixUI_Bmp_Banner" After="AppSearch" Sequence="ui"
+                 Condition="NOT (HIGHCONTRAST &gt;&lt; 1)" />
+    <SetProperty Id="DialogBmp" Value="WixUI_Bmp_Dialog" After="SetBannerBmp" Sequence="ui"
+                 Condition="NOT (HIGHCONTRAST &gt;&lt; 1)" />
+    <InstallUISequence>
+      <Show Dialog="override PrepareDlg" After="SetDialogBmp" />
+    </InstallUISequence>
 
     <!-- Running instances switchyard-pipe@* stop for upgrade and uninstall and start again after an upgrade. -->
     <SetProperty Id="StopInstances" Before="StopInstances" Sequence="execute"

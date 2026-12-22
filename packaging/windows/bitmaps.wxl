@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The pictures of the standard dialogs as properties, so that they can be left out in high contrast. -->
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="DiskCostDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="ExitDialogBitmap" Value="[DialogBmp]" />
+  <String Id="FatalErrorBitmap" Value="[DialogBmp]" />
+  <String Id="FilesInUseBannerBitmap" Value="[BannerBmp]" />
+  <String Id="MaintenanceTypeDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="MaintenanceWelcomeDlgBitmap" Value="[DialogBmp]" />
+  <String Id="MsiRMFilesInUseBannerBitmap" Value="[BannerBmp]" />
+  <String Id="OutOfDiskDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="OutOfRbDiskDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="PrepareDlgBitmap" Value="[DialogBmp]" />
+  <String Id="ProgressDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="ResumeDlgBitmap" Value="[DialogBmp]" />
+  <String Id="UserExitBitmap" Value="[DialogBmp]" />
+  <String Id="VerifyReadyDlgBannerBitmap" Value="[BannerBmp]" />
+  <String Id="WelcomeDlgBitmap" Value="[DialogBmp]" />
+  <String Id="WelcomeEulaDlgBitmap" Value="[DialogBmp]" />
+</WixLocalization>

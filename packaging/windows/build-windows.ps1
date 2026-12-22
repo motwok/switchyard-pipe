@@ -34,7 +34,7 @@ try {
     $msi = "$OutDir\switchyard-pipe-$Version-$Arch.msi"
     dotnet tool run wix build -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -arch $Arch -pdbtype none `
         -o $msi -d "Version=$Version" -d "BinDir=$BinDir" -d "Root=$root" -d "LicenseRtf=$rtf" `
-        "$PSScriptRoot\switchyard-pipe.wxs"
+        -culture en-US -loc "$PSScriptRoot\bitmaps.wxl" "$PSScriptRoot\switchyard-pipe.wxs"
     if ($LASTEXITCODE -ne 0) { throw "wix build failed: $msi" }
     Remove-Item $rtf
     Split-Path -Leaf $msi
