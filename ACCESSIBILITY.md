@@ -45,8 +45,8 @@ sends to a braille display:
 - Help and an error message in a console window: read out completely.
 - First dialog of the Windows installer and its cancel dialog: all controls are reachable with Tab and
   announced with name and type.
-- Windows installer up to the button "Install" with the contrast theme "High Contrast Black": usable with the limitation named
-  above. With 200 % scaling: all text is complete and readable.
+- Windows installer up to the button "Install" with the contrast theme "High Contrast Black": usable with the
+  limitation named above. With 200 % scaling: all text is complete and readable.
 
 The packages for Linux and macOS were not tested. No other screen reader and no physical braille display has
 been tested, and no conformance with a standard such as WCAG is claimed. Reports about what works and what
