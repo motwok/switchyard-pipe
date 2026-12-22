@@ -43,7 +43,7 @@ flowchart LR
 3. It takes the next version from Release Drafter and builds every package with that version.
 4. The **smoke test** installs each package on its platform, checks that the program reports the release
    version and that data written into a `[Client]` pipe comes out of a `[Server]` pipe over loopback and
-   back. If it fails, there is no release and nothing is published.
+   back. If it fails, there is no release, nothing is published and GitHub notifies the maintainer.
 5. Only then the release `vX.Y.Z` is published on exactly that commit, with notes generated from the
    merged pull requests and all packages attached. A version never exists without its packages.
 
