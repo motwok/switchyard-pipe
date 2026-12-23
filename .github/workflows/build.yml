@@ -229,6 +229,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: packaging/windows/build-windows.ps1 -BinDir build/$env:PRESET/src -Version $env:VERSION -Arch ${{ matrix.arch }} -OutDir dist
+      - name: Check the installer dialogs
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: tools/check-msi.ps1 dist\*.msi
       - name: Packages
         if: runner.os == 'Linux'
         run: cpack --config "build/$PRESET/CPackConfig.cmake" -B "$RUNNER_TEMP/cpack" && mkdir dist && cp "$RUNNER_TEMP"/cpack/*.deb "$RUNNER_TEMP"/cpack/*.rpm dist/
