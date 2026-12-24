@@ -1,9 +1,9 @@
 # switchyard-pipe
 
 [![Release](https://img.shields.io/github/v/release/motwok/switchyard-pipe)](https://github.com/motwok/switchyard-pipe/releases/latest)
-![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20linux%20%7C%20macos%20(Apple%20Silicon)-blue)
+![Platforms: windows, linux, macos (Apple Silicon)](https://img.shields.io/badge/platforms-windows%20%7C%20linux%20%7C%20macos%20(Apple%20Silicon)-blue)
 [![License](https://img.shields.io/github/license/motwok/switchyard-pipe)](LICENSE)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/motwok)
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/motwok)
 
 Connects local pipes of two computers over the network: Windows named pipes and Unix sockets, on Windows,
 Linux and macOS, in any combination. Every pipe connection gets its own TCP connection with TLS 1.3; both

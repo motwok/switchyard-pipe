@@ -45,7 +45,13 @@ sends to a braille display:
 - Windows installer with the contrast theme "High Contrast Black" and, up to the button "Install", with
   200 % scaling: all text is complete and readable.
 
-The packages for Linux and macOS were not tested. No other screen reader and no physical braille display has
+Tested on 2026-12-23, using the text the screen readers speak:
+
+- Narrator on Windows 11, an error message in Windows Terminal: read out completely.
+- Orca 48.1 on Debian 13, error messages of the installed `.deb` package in MATE Terminal: read out
+  completely.
+
+The package for macOS was not tested. No other screen reader and no physical braille display has
 been tested, and no conformance with a standard such as WCAG is claimed. Reports about what works and what
 does not are welcome.
 
